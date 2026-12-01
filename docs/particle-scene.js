@@ -18,6 +18,7 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
   let scan;
   let scanVisible = !('IntersectionObserver' in window);
   let introSeen = false;
+  let heroVisible = true;
 
   const fitCanvas = (canvas, context, w, h, density) => {
     canvas.width = Math.max(1, Math.round(w * density));
@@ -26,7 +27,7 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
   };
 
   const drawField = () => {
-    if (!fieldContext) return;
+    if (!fieldContext || !heroVisible) return;
     fieldContext.clearRect(0, 0, width, height);
     const compact = width <= 680 || !finePointer.matches;
     const columns = compact ? 42 : 90;
@@ -147,7 +148,7 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
 
   const tick = timestamp => {
     frame = 0;
-    if (!running()) return;
+    if (!running() || (!heroVisible && !scan)) return;
     // Limit paint work and freeze the scene's clock when the tab is hidden.
     const delta = timestamp - lastFrame;
     if (delta >= 1000 / 30 - 1) {
@@ -161,7 +162,7 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
   };
 
   const resume = () => {
-    if (frame || !running() || (!fieldContext && !scan)) return;
+    if (frame || !running() || ((!fieldContext || !heroVisible) && !scan)) return;
     lastFrame = 0;
     frame = requestAnimationFrame(tick);
   };
@@ -256,9 +257,18 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
       }, { threshold: .25 }).observe(scanFrame);
     }
   }
+  const hero = shell.querySelector('.hero');
+  if (hero && field && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      field.hidden = !heroVisible;
+      if (heroVisible) { drawField(); resume(); }
+      else { finishScan(); pause(); }
+    }, { rootMargin: '-76px 0px 0px 0px' }).observe(hero);
+  }
   addEventListener('resize', resize, { passive: true });
   shell.addEventListener('pointermove', event => {
-    if (!running() || !finePointer.matches || event.pointerType === 'touch') return;
+    if (!heroVisible || !running() || !finePointer.matches || event.pointerType === 'touch') return;
     pointer.x = event.clientX;
     pointer.y = event.clientY;
     pointer.active = true;
@@ -266,7 +276,7 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
   shell.addEventListener('pointerleave', () => { pointer.active = false; });
   shell.addEventListener('pointercancel', () => { pointer.active = false; });
   shell.addEventListener('pointerdown', event => {
-    if (!running() || !finePointer.matches || event.pointerType === 'touch') return;
+    if (!heroVisible || !running() || !finePointer.matches || event.pointerType === 'touch') return;
     ripple = { x: event.clientX, y: event.clientY, start: time };
   }, { passive: true });
 

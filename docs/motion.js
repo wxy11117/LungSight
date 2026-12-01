@@ -28,7 +28,7 @@
   toggle.className = 'motion-toggle';
   toggle.setAttribute('aria-label', '页面动态效果');
   toggle.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2 10h3l2-5 4 10 2-5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
-  shell.append(toggle);
+  (shell.querySelector('.nav-more-panel') || shell).append(toggle);
 
   const revealElements = [...shell.querySelectorAll('.reveal')];
   const show = element => { element.dataset.reveal = 'visible'; };
@@ -53,7 +53,7 @@
         return;
       }
       const siblings = [...element.parentElement.children].filter(node => node.classList.contains('reveal'));
-      element.style.setProperty('--reveal-delay', `${Math.min(siblings.indexOf(element) * 65, 195)}ms`);
+      element.style.setProperty('--reveal-delay', `${Math.min(siblings.indexOf(element) * 42, 110)}ms`);
       element.dataset.reveal = 'pending';
       revealObserver.observe(element);
     });

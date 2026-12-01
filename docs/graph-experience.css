@@ -1,0 +1,94 @@
+/* A route shares its category color with the selected node and its detail panel. */
+#tech-graph { --graph-accent: #73dccc; }
+#tech-graph [data-graph-tone="data"] { --graph-accent: #83b4fb; }
+#tech-graph [data-graph-tone="paper"] { --graph-accent: #ab9cf5; }
+#tech-graph [data-graph-tone="model"] { --graph-accent: #73dccc; }
+#tech-graph [data-graph-tone="agent"] { --graph-accent: #eac184; }
+#tech-graph [data-graph-tone="governance"] { --graph-accent: #e99baa; }
+
+#tech-graph .tech-node {
+  background: linear-gradient(145deg, #14222c, #0d171e);
+  border-color: #30404a;
+  animation: none;
+}
+#tech-graph .tech-node.model.primary {
+  border-color: #438c85;
+  background: linear-gradient(145deg, #173633, #101d23);
+}
+#tech-graph .tech-node-wrap[data-traced] .tech-node,
+#tech-graph .tech-node[aria-selected="true"] {
+  color: #f1f7f7;
+  border-color: var(--graph-accent);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--graph-accent) 13%, #15212b), #101b23);
+  box-shadow: 0 7px 18px #02070d59;
+}
+#tech-graph .tech-node.active::after {
+  inset: -4px;
+  border-color: var(--graph-accent);
+  border-radius: 14px;
+  opacity: .32;
+  animation: none;
+}
+#tech-graph :is(.tech-node, .tech-detail, .tech-detail-foot a):focus-visible {
+  outline: 2px solid var(--graph-accent);
+  outline-offset: 3px;
+}
+#tech-graph .tech-detail:focus-visible { outline-offset: -4px; }
+
+@media (min-width: 761px) {
+  #tech-graph .tech-graph-canvas::after {
+    background: linear-gradient(180deg, transparent, #63dfdb06 65%, transparent);
+  }
+  #tech-graph .tech-center { border-color: color-mix(in srgb, var(--graph-accent) 55%, transparent); }
+  #tech-graph .tech-center::before { border-color: color-mix(in srgb, var(--graph-accent) 26%, transparent); }
+  #tech-graph .tech-center > i {
+    background: var(--graph-accent);
+    box-shadow: 0 0 14px var(--graph-accent);
+  }
+  #tech-graph .tech-link {
+    color: var(--graph-accent);
+    opacity: .23;
+    background: linear-gradient(90deg, currentColor, color-mix(in srgb, currentColor 58%, transparent));
+    animation: none;
+    transition: opacity .22s ease;
+  }
+  #tech-graph .tech-link::after { animation: none; opacity: 0; }
+  #tech-graph .tech-node-wrap[data-traced] .tech-link {
+    opacity: .95;
+    box-shadow: 0 0 6px color-mix(in srgb, currentColor 34%, transparent);
+  }
+  html[data-motion="full"] #tech-graph .tech-node-wrap[data-traced] .tech-link::after {
+    animation: link-particle 2.8s ease-in-out infinite;
+  }
+}
+
+#tech-graph .tech-detail {
+  position: relative;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--graph-accent) 7%, transparent), transparent 66%);
+}
+#tech-graph .tech-detail::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 38%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--graph-accent), transparent);
+}
+#tech-graph .tech-detail-type {
+  color: var(--graph-accent);
+  background: color-mix(in srgb, var(--graph-accent) 11%, #101b22);
+  border: 1px solid color-mix(in srgb, var(--graph-accent) 40%, transparent);
+  box-shadow: none;
+}
+#tech-graph .tech-detail-type.auxiliary { border-style: dashed; }
+#tech-graph .tech-detail-foot > span i {
+  background: var(--graph-accent);
+  box-shadow: none;
+}
+html[data-motion="full"] #tech-graph .tech-detail.active {
+  animation: graph-detail-arrive .24s cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes graph-detail-arrive {
+  from { opacity: .55; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}

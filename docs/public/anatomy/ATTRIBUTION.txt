@@ -1,0 +1,27 @@
+LungSight educational lung model and anterior-view illustration
+Files: hra-lung-lobes.glb and lungs-anterior.webp
+
+Source: Kristen Browne and Heidi Schlehlein (2023).
+3D Reference Organ for Lung, Male v1.3. HuBMAP Human Reference Atlas.
+https://doi.org/10.48539/HBM737.FFBT.876
+
+The Human Reference Atlas model was based on the Visible Human Male dataset
+provided by the U.S. National Library of Medicine.
+
+Source metadata and license declaration:
+https://raw.githubusercontent.com/hubmapconsortium/hra-kg/main/digital-objects/ref-organ/lung-male/v1.3/raw/metadata.yaml
+Source model:
+https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/v1.3/assets/3d-vh-m-lung.glb
+Original GLB SHA-256:
+97fcec4753c60d5a968b9d92cdc68fe66a44ab19d85dec843cda3a66d3ab43ab
+
+The original model and these LungSight adaptations are licensed under the
+Creative Commons Attribution 4.0 International license (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+Adaptations by LungSight:
+The 20 bronchopulmonary segment meshes were grouped under their five parent
+lobes. Original vertex geometry, surface normals, dimensions, and orientation
+are retained. The model was re-centered and given new colors to distinguish
+lobes. Bronchial and hilar meshes were omitted. The WebP is an anterior
+render of the adapted mesh with the anatomical right lung on the viewer's left.
