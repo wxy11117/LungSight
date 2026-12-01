@@ -1,16 +1,38 @@
-/* On-demand viewer for our local five-lobe derivative of the HRA reference organ. */
+/* Three registered HRA reference organs, loaded only when the 3D viewer opens. */
 (() => {
   'use strict';
 
   const stage = document.querySelector('[data-lung-stage]');
   if (!stage) return;
   const canvas = stage.querySelector('[data-lung-canvas]');
-  const start = stage.querySelector('[data-lung-start]');
-  const controls = stage.querySelector('[data-lung-controls]');
+  const figure = stage.closest('.lung-figure');
+  const start = figure.querySelector('[data-lung-start]');
+  const controls = figure.querySelector('[data-lung-controls]');
   const status = stage.querySelector('[data-lung-status]');
   const picker = document.querySelector('[data-lung-picker]');
   const lobeSelect = picker?.querySelector('[data-lung-lobe]');
-  const modelUrl = new URL('./public/anatomy/hra-lung-lobes.glb', document.baseURI);
+  const layerSelect = document.querySelector('[data-lung-layer]');
+  const layerPicker = document.querySelector('[data-layer-picker]');
+  const poster = stage.querySelector('.lung-poster');
+  const markers = Array.from(stage.querySelectorAll('[data-lung-marker]'));
+  const assets = './public/anatomy/';
+  const views = {
+    combined: ['lungs-combined.webp', '双肺、气管与支气管树的前视图，人体右肺在画面左侧'],
+    surface: ['lungs-anterior.webp?v=2', '双肺五叶的前视图，人体右肺在画面左侧'],
+    airway: ['lungs-airway.webp', '气管及左右支气管树的前视图，人体右侧在画面左侧']
+  };
+  // Anterior teaching landmarks in metres, in the same coordinates as the GLBs.
+  // These are example anatomical locations, not lesion segmentations.
+  const landmarks = {
+    adenocarcinoma: { at: [-0.09615, -0.05915, 0.07947], kind: 'surface', lobe: 'right-middle' },
+    squamous: { at: [-0.02207, 0.03431, -0.00378], kind: 'airway' },
+    emphysema: { at: [-0.07643, 0.06228, 0.03078], kind: 'surface', lobe: 'right-upper' },
+    bronchiectasis: { at: [0.08129, -0.04144, -0.04090], kind: 'airway', lobe: 'left-lower' }
+  };
+  const centerY = 0.02271;
+  const radius = 0.138;
+  const framing = 0.84;
+  let layer = 'combined';
   const step = Math.PI / 12;
   let yaw = 0;
   let pitch = 0;
@@ -25,6 +47,7 @@
     attribute vec3 normal;
     uniform float normalization;
     uniform vec4 rotation;
+    uniform float centerY;
     uniform vec2 fit;
     varying vec3 surfaceNormal;
     vec3 rotate(vec3 v) {
@@ -33,7 +56,7 @@
       return vec3(x, rotation.z * v.y - rotation.w * z, rotation.w * v.y + rotation.z * z);
     }
     void main() {
-      vec3 p = rotate(position * normalization);
+      vec3 p = rotate((position - vec3(0.0, centerY, 0.0)) * normalization);
       float w = 1.0 - p.z * 0.12;
       gl_Position = vec4(p.xy * fit, -p.z * 0.5, w);
       surfaceNormal = rotate(normal);
@@ -43,6 +66,7 @@
     precision mediump float;
     uniform vec3 color;
     uniform float dimmed;
+    uniform float opacity;
     varying vec3 surfaceNormal;
     void main() {
       vec3 n = normalize(surfaceNormal);
@@ -53,12 +77,11 @@
       float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
       vec3 base = mix(color, vec3(luminance), 0.76 * dimmed) * (1.0 - 0.48 * dimmed);
       vec3 light = base * (0.23 + 0.64 * diffuse + 0.21 * fill) + vec3(0.075) * shine;
-      gl_FragColor = vec4(pow(light, vec3(1.0 / 2.2)), 1.0);
+      gl_FragColor = vec4(pow(light, vec3(1.0 / 2.2)), opacity);
     }
   `;
 
-  // The shipped glTF has one scene, five identity-transform meshes, float positions
-  // and normals, and unsigned-short triangle indices. It has no external resources.
+  // Both local GLBs use identity transforms, float vertex data and uint16 indices.
   function readModel(bytes) {
     const view = new DataView(bytes);
     if (view.getUint32(0, true) !== 0x46546c67 || view.getUint32(4, true) !== 2 ||
@@ -72,11 +95,8 @@
       return new ArrayType(bytes, dataOffset + (buffer.byteOffset || 0) + (accessor.byteOffset || 0),
         accessor.count * components);
     }
-    let radius = 0;
-    const lobes = model.meshes.map(mesh => {
+    return model.meshes.map(mesh => {
       const part = mesh.primitives[0];
-      const bounds = model.accessors[part.attributes.POSITION];
-      radius = Math.max(radius, ...bounds.max.map(Math.abs), ...bounds.min.map(Math.abs));
       return {
         key: mesh.name.toLowerCase().replace(/ lobe$/, '').replace(' ', '-'),
         positions: values(part.attributes.POSITION, Float32Array, 3),
@@ -85,8 +105,113 @@
         color: model.materials[part.material].pbrMetallicRoughness.baseColorFactor.slice(0, 3)
       };
     });
-    if (!radius || !lobes.length) throw new Error('Empty lung model');
-    return { lobes, radius };
+  }
+
+  // Group nearby triangles once. Only the few boxes along a marker's sightline
+  // need surface tests when the camera turns.
+  function indexFaces(parts) {
+    const boxes = [];
+    for (const { positions, indices } of parts) {
+      const grid = new Map();
+      for (let i = 0; i < indices.length; i += 3) {
+        const a = 3 * indices[i], b = 3 * indices[i + 1], c = 3 * indices[i + 2];
+        let key = 0;
+        for (let axis = 0; axis < 3; axis++) {
+          const center = (positions[a + axis] + positions[b + axis] + positions[c + axis]) / 3;
+          key = key * 32 + Math.floor((center + 0.20) / 0.018);
+        }
+        let box = grid.get(key);
+        if (!box) {
+          box = { positions, indices, faces: [], lo: [Infinity, Infinity, Infinity], hi: [-Infinity, -Infinity, -Infinity] };
+          grid.set(key, box);
+        }
+        box.faces.push(i);
+        for (let axis = 0; axis < 3; axis++) {
+          box.lo[axis] = Math.min(box.lo[axis], positions[a + axis], positions[b + axis], positions[c + axis]);
+          box.hi[axis] = Math.max(box.hi[axis], positions[a + axis], positions[b + axis], positions[c + axis]);
+        }
+      }
+      boxes.push(...grid.values());
+    }
+    return boxes;
+  }
+
+  function isOccluded(origin, eye, boxes) {
+    const ray = eye.map((v, i) => v - origin[i]);
+    const inverse = ray.map(v => 1 / (v || 1e-12));
+    // These anchors denote small regions. Ignore their own tissue surface.
+    const near = 0.007 / Math.hypot(...ray);
+    for (const box of boxes) {
+      let enter = near, exit = 1;
+      for (let k = 0; k < 3; k++) {
+        const a = (box.lo[k] - origin[k]) * inverse[k], b = (box.hi[k] - origin[k]) * inverse[k];
+        enter = Math.max(enter, Math.min(a, b));
+        exit = Math.min(exit, Math.max(a, b));
+      }
+      if (enter > exit) continue;
+      const p = box.positions;
+      for (const i of box.faces) {
+        const a = box.indices[i] * 3, b = box.indices[i + 1] * 3, c = box.indices[i + 2] * 3;
+        const ux = p[b] - p[a], uy = p[b+1] - p[a+1], uz = p[b+2] - p[a+2];
+        const vx = p[c] - p[a], vy = p[c+1] - p[a+1], vz = p[c+2] - p[a+2];
+        const hx = ray[1]*vz - ray[2]*vy, hy = ray[2]*vx - ray[0]*vz, hz = ray[0]*vy - ray[1]*vx;
+        const det = ux*hx + uy*hy + uz*hz;
+        if (Math.abs(det) < 1e-12) continue;
+        const x = origin[0] - p[a], y = origin[1] - p[a+1], z = origin[2] - p[a+2];
+        const u = (x*hx + y*hy + z*hz) / det;
+        if (u < 0 || u > 1) continue;
+        const qx = y*uz - z*uy, qy = z*ux - x*uz, qz = x*uy - y*ux;
+        const v = (ray[0]*qx + ray[1]*qy + ray[2]*qz) / det;
+        const distance = (vx*qx + vy*qy + vz*qz) / det;
+        if (v >= 0 && u + v <= 1 && distance > near && distance < 1) return true;
+      }
+    }
+    return false;
+  }
+
+  function placeMarkers() {
+    const { width, height } = stage.getBoundingClientRect();
+    if (!width || !height) return;
+    const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+    const span = framing * Math.min(width * 0.8, height) / (2 * radius);
+    const eyeZ = radius / 0.12;
+    const eye = [-sy * cp * eyeZ, centerY + sp * eyeZ, cy * cp * eyeZ];
+    const focusedLobe = renderer && layer !== 'airway' ? lobeSelect?.value : null;
+    for (const button of markers) {
+      const point = landmarks[button.dataset.lungMarker];
+      if (!point) continue;
+      const [x, y, z] = point.at;
+      const localZ = cy * z - sy * x;
+      const projectedZ = sp * (y - centerY) + cp * localZ;
+      const zoom = span / (1 - projectedZ / eyeZ);
+      const px = width / 2 + (cy*x + sy*z) * zoom;
+      const py = height / 2 - (cp*(y - centerY) - sp*localZ) * zoom;
+      const outsideLayer = layer !== 'combined' && point.kind !== layer;
+      const outsideLobe = focusedLobe && focusedLobe !== 'all' && focusedLobe !== point.lobe;
+      // Anterior teaching annotations yield to a clean inspection view near
+      // lateral/posterior angles. Visible markers still follow small rotations.
+      const away = cy * cp < 0.45;
+      button.hidden = outsideLayer || outsideLobe || away || px < 16 || py < 16 || px > width - 16 || py > height - 16 ||
+        Boolean(renderer && isOccluded(point.at, eye, cachedModel.occluders[point.kind]));
+      if (!button.hidden) {
+        button.style.left = (100 * px / width) + '%';
+        button.style.top = (100 * py / height) + '%';
+      }
+    }
+  }
+
+  function applyLayer(value) {
+    if (!Object.hasOwn(views, value)) return;
+    layer = value;
+    stage.dataset.layer = layer;
+    if (layerSelect) layerSelect.value = layer;
+    if (poster) {
+      const [file, alt] = views[layer];
+      if (!poster.src.endsWith('/' + file)) poster.src = assets + file;
+      poster.alt = alt;
+    }
+    if (picker) picker.hidden = !renderer || layer === 'airway';
+    repaint();
   }
 
   function makeRenderer(gl, model) {
@@ -116,7 +241,7 @@
       }
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('Renderer unavailable');
-      const lobes = model.lobes.map(lobe => ({
+      const uploadChunks = chunks => chunks.map(lobe => ({
         key: lobe.key,
         positions: upload(gl.ARRAY_BUFFER, lobe.positions),
         normals: upload(gl.ARRAY_BUFFER, lobe.normals),
@@ -124,17 +249,33 @@
         count: lobe.indices.length,
         color: lobe.color
       }));
+      const lobes = uploadChunks(model.surface);
+      const airways = uploadChunks(model.airway);
       const position = gl.getAttribLocation(program, 'position');
       const normal = gl.getAttribLocation(program, 'normal');
       const rotation = gl.getUniformLocation(program, 'rotation');
       const fit = gl.getUniformLocation(program, 'fit');
       const color = gl.getUniformLocation(program, 'color');
       const dimmed = gl.getUniformLocation(program, 'dimmed');
+      const opacity = gl.getUniformLocation(program, 'opacity');
       gl.useProgram(program);
-      gl.uniform1f(gl.getUniformLocation(program, 'normalization'), 1 / model.radius);
+      gl.uniform1f(gl.getUniformLocation(program, 'normalization'), 1 / radius);
+      gl.uniform1f(gl.getUniformLocation(program, 'centerY'), centerY);
       gl.enable(gl.DEPTH_TEST);
       gl.enableVertexAttribArray(position);
       gl.enableVertexAttribArray(normal);
+      function drawChunks(chunks, selected) {
+        for (const part of chunks) {
+          gl.bindBuffer(gl.ARRAY_BUFFER, part.positions);
+          gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, part.normals);
+          gl.vertexAttribPointer(normal, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, part.indices);
+          gl.uniform3fv(color, part.color);
+          gl.uniform1f(dimmed, selected && selected !== part ? 1 : 0);
+          gl.drawElements(gl.TRIANGLES, part.count, gl.UNSIGNED_SHORT, 0);
+        }
+      }
       return {
         dispose,
         draw() {
@@ -145,22 +286,29 @@
           const height = Math.max(1, Math.round(size.height * ratio));
           if (canvas.width !== width) canvas.width = width;
           if (canvas.height !== height) canvas.height = height;
-          const span = 0.82 * Math.min(width, height);
+          const span = framing * Math.min(width * 0.8, height);
           gl.viewport(0, 0, width, height);
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           gl.uniform2f(fit, span / width, span / height);
           gl.uniform4f(rotation, Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch));
           const selected = lobes.find(lobe => lobe.key === lobeSelect?.value);
-          for (const lobe of lobes) {
-            gl.bindBuffer(gl.ARRAY_BUFFER, lobe.positions);
-            gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 0, 0);
-            gl.bindBuffer(gl.ARRAY_BUFFER, lobe.normals);
-            gl.vertexAttribPointer(normal, 3, gl.FLOAT, false, 0, 0);
-            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, lobe.indices);
-            gl.uniform3fv(color, lobe.color);
-            gl.uniform1f(dimmed, selected && selected !== lobe ? 1 : 0);
-            gl.drawElements(gl.TRIANGLES, lobe.count, gl.UNSIGNED_SHORT, 0);
-          }
+          gl.uniform1f(opacity, 1);
+          if (layer === 'combined') {
+            // A depth prepass keeps inner lobe surfaces from accumulating opacity.
+            gl.colorMask(false, false, false, false);
+            drawChunks(lobes, selected);
+            gl.colorMask(true, true, true, true);
+            gl.depthFunc(gl.LEQUAL);
+            gl.enable(gl.BLEND);
+            gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+            gl.uniform1f(opacity, selected ? 0.51 : 0.34);
+            drawChunks(lobes, selected);
+            gl.disable(gl.BLEND);
+            gl.depthFunc(gl.LESS);
+            gl.clear(gl.DEPTH_BUFFER_BIT);
+            gl.uniform1f(opacity, 1);
+          } else if (layer === 'surface') drawChunks(lobes, selected);
+          if (layer !== 'surface') drawChunks(airways, null);
         }
       };
     } catch (error) {
@@ -170,10 +318,11 @@
   }
 
   function repaint() {
-    if (!renderer || frame) return;
+    if (frame) return;
     frame = requestAnimationFrame(() => {
       frame = 0;
       renderer?.draw();
+      placeMarkers();
     });
   }
 
@@ -184,12 +333,14 @@
     pointer = null;
     delete stage.dataset.ready;
     stage.removeAttribute('aria-busy');
+    yaw = pitch = 0;
     canvas.hidden = true;
     controls.hidden = true;
     if (picker) picker.hidden = true;
     start.hidden = false;
     start.disabled = false;
     status.textContent = message;
+    repaint();
   }
 
   async function openModel() {
@@ -207,9 +358,14 @@
         return;
       }
       if (!cachedModel) {
-        const response = await fetch(modelUrl, { signal: abort.signal });
-        if (!response.ok) throw new Error('Model request failed');
-        const parsed = readModel(await response.arrayBuffer());
+        const load = async file => {
+          const response = await fetch(assets + file, { signal: abort.signal });
+          if (!response.ok) throw new Error('Model request failed');
+          return readModel(await response.arrayBuffer());
+        };
+        const [surface, airway] = await Promise.all([load('hra-lung-lobes.glb'), load('hra-airways.glb')]);
+        const parsed = { surface, airway };
+        parsed.occluders = { surface: indexFaces(surface), airway: indexFaces(airway) };
         if (id !== loadId) return;
         cachedModel = parsed;
       }
@@ -221,11 +377,12 @@
       controls.hidden = false;
       if (lobeSelect) {
         lobeSelect.value = 'all';
-        picker.hidden = false;
+        picker.hidden = layer === 'airway';
       }
       stage.removeAttribute('aria-busy');
       status.textContent = '拖动模型或使用方向键旋转。';
       renderer.draw();
+      placeMarkers();
       canvas.focus({ preventScroll: true });
     } catch {
       if (id === loadId) showPoster('三维模型暂时无法载入，当前展示前视图。可再次点击重试。');
@@ -244,6 +401,16 @@
     repaint();
   }
   start.hidden = false;
+  if (layerPicker) layerPicker.hidden = false;
+  applyLayer(layerSelect?.value || 'combined');
+  layerSelect?.addEventListener('change', () => applyLayer(layerSelect.value));
+  document.addEventListener('lung-topic', event => {
+    const point = landmarks[event.detail?.id];
+    if (!point) return;
+    if (layer !== 'combined' && layer !== point.kind) applyLayer(point.kind);
+    if (lobeSelect) lobeSelect.value = 'all';
+    reset();
+  });
   start.addEventListener('click', openModel);
   lobeSelect?.addEventListener('change', repaint);
   for (const button of controls.querySelectorAll('[data-lung-turn]')) {

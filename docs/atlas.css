@@ -1,0 +1,214 @@
+/* Model tools sit outside the projection so the whole airway remains visible. */
+.atlas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px clamp(12px, 1.4vw, 22px);
+  color-scheme: dark;
+  border-bottom: 1px solid #31464a;
+  background: #102328;
+}
+.atlas-toolbar:not(:has(label:not([hidden]))) { display: none; }
+.atlas-toolbar label {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  color: #b2c8c8;
+  background: transparent;
+  border: 0;
+  font: 500 .84rem/1.4 var(--font-ui);
+}
+.atlas-toolbar select {
+  min-height: 40px;
+  max-width: none;
+  padding: 4px 9px;
+  background: #172f34;
+  color: #e0f4ee;
+  border: 1px solid #426064;
+  border-radius: 6px;
+  font: 550 .88rem/1.4 var(--font-ui);
+  cursor: pointer;
+}
+.atlas-toolbar label[hidden], .atlas-choices[hidden] { display: none; }
+.atlas-toolbar .lobe-picker:focus-within { outline: 0; }
+.atlas-toolbar select:focus-visible, .atlas-choices button:focus-visible,
+.atlas-pins button:focus-visible, .atlas-jump a:focus-visible {
+  outline: 2px solid #c1fdeb;
+  outline-offset: 2px;
+}
+.lung-stage { min-height: 330px; }
+.lung-stage .model-status:not(:empty) {
+  border: 1px solid #315052;
+  font-size: .78rem;
+}
+.lung-stage[data-ready="true"] .model-status { max-width: calc(100% - 24px); }
+.lung-atlas { scroll-margin-top: 88px; }
+.atlas-actionbar {
+  display: flex;
+  justify-content: center;
+  padding: 3px 10px 10px;
+  background: #0b1c22;
+}
+.atlas-actionbar > :is(.model-start,.model-controls) {
+  position: static;
+  transform: none;
+}
+.atlas-actionbar > [hidden], .atlas-actionbar:not(:has(> :not([hidden]))) { display: none; }
+.atlas-observation {
+  display: grid;
+  gap: 3px;
+  border-top: 1px solid #315153;
+  padding: 12px clamp(13px, 1.5vw, 22px);
+  background: #10272b;
+}
+.atlas-observation[hidden] { display: none; }
+.atlas-observation strong { font: 600 .90rem/1.5 var(--font-ui); color: #b3ead8; }
+.atlas-observation span { font: 400 .90rem/1.65 var(--font-ui); color: #d1dfdd; }
+.atlas-pins { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.atlas-pins button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  user-select: none;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  pointer-events: auto;
+  color: #e1fff5;
+}
+.atlas-pins button[hidden] { display: none; }
+.atlas-pins b, .atlas-choices b {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  font: 600 .81rem/1 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  border-radius: 50%;
+}
+.atlas-pins b {
+  width: 25px;
+  height: 25px;
+  color: #ecfff8;
+  background: #123336;
+  border: 1.5px solid #e0fff4;
+  box-shadow: 0 0 0 3px #0c272c88, 0 2px 6px #06131680;
+}
+.atlas-pins button:is(:hover,:focus-visible,[aria-pressed="true"]) { z-index: 2; }
+.atlas-pins button:is(:hover,:focus-visible,[aria-pressed="true"]) b {
+  color: #0a292b;
+  background: #b1f0d8;
+  box-shadow: 0 0 0 3px #2f7769ba, 0 2px 6px #06131680;
+}
+.atlas-pins button span {
+  position: absolute;
+  bottom: calc(50% + 17px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border: 1px solid #5f8380;
+  border-radius: 4px;
+  background: #0c2429;
+  color: #e0fff4;
+  font: 550 .76rem/1.4 var(--font-ui);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.atlas-pins button:is(:focus-visible,[aria-pressed="true"]) span { opacity: 1; }
+@media (hover:hover) {
+  .atlas-pins button:hover span { opacity: 1; }
+  .atlas-pins:has(button:hover) button:not(:hover):not(:focus-visible) span { opacity: 0; }
+}
+.lung-reading .guide-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; }
+.lung-reading .guide-tabs[hidden] { display: none; }
+.lung-reading .guide-tabs button { font-size: clamp(.83rem, 1.05vw, .97rem); }
+.atlas-choices {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+  margin-top: 19px;
+}
+.atlas-choices button {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  width: 100%;
+  padding: 13px 10px;
+  text-align: left;
+  color: #e3efed;
+  background: #142a2e;
+  border: 1px solid #395055;
+  border-radius: 8px;
+  cursor: pointer;
+  font: 570 .98rem/1.5 var(--font-ui);
+}
+.atlas-choices button:hover { background: #1c3538; border-color: #688e89; }
+.atlas-choices button[aria-pressed="true"] { background: #1b3a3a; border-color: #82cbb6; }
+.atlas-choices b {
+  width: 20px;
+  height: 20px;
+  background: #102529;
+  border: 1px solid #688781;
+  color: #c7e3d9;
+  font-size: .72rem;
+}
+.atlas-choices [aria-pressed="true"] b { background: #a1dac6; color: #173436; border-color: #a1dac6; }
+.atlas-choices small {
+  display: block;
+  margin-top: 3px;
+  color: #b2c7c6;
+  font: 400 .85rem/1.55 var(--font-ui);
+}
+.guide-page .atlas-jump { margin-top: 15px; font-size: .92rem; }
+.atlas-jump a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding-block: 10px 0;
+  border-top: 1px solid #344b50;
+  color: #a9e7d4;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.atlas-jump img { width: clamp(85px, 9vw, 136px); height: auto; border-radius: 5px; border: 1px solid #395258; }
+.atlas-jump img[hidden] { display: none; }
+.atlas-jump small { display: block; margin-bottom: 3px; color: #b9ccca; font-size: .78rem; }
+.atlas-jump [data-lung-jump-title] {
+  text-decoration: underline;
+  text-underline-offset: .28em;
+  text-decoration-color: #588779;
+}
+.atlas-jump a:hover { color: #e4fff4; }
+.atlas-return { margin: 16px 0 0; text-align: right; }
+.atlas-return a { display: inline-block; padding: 9px 0; font-size: .9rem; color: #a9e7d4; text-underline-offset: .24em; }
+.atlas-return a:hover, .atlas-return a:focus-visible { color: #ecfff7; text-decoration: underline; }
+@media (max-width: 900px) {
+  .lung-stage { flex: none; width: 100%; min-height: 280px; aspect-ratio: 1.7; }
+}
+@media (max-width: 480px) {
+  .atlas-toolbar { row-gap: 6px; column-gap: 8px; padding: 8px 10px; }
+  .atlas-toolbar label { gap: 5px; font-size: .76rem; }
+  .atlas-toolbar select { font-size: .8rem; padding-inline: 3px; }
+  .lung-stage { min-height: 258px; aspect-ratio: 1.18; }
+  .atlas-choices { gap: 7px; }
+  .atlas-choices button { gap: 6px; padding: 10px 8px; font-size: .90rem; }
+  .atlas-choices small { font-size: .81rem; }
+  .lung-reading .guide-tabs button { white-space: normal; }
+}
+@media (max-width: 365px) {
+  .lung-reading .guide-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px 9px; }
+  .lung-reading .guide-tabs button { white-space: nowrap; }
+  .atlas-choices { grid-template-columns: 1fr; }
+  .atlas-choices button { padding-block: 7px; }
+  .atlas-choices small { margin-top: 1px; }
+}

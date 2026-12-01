@@ -11,7 +11,7 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("./public/fonts/noto-sans-sc/NotoSansSC-site.woff2?v=2") format("woff2");
+  src: url("./public/fonts/noto-sans-sc/NotoSansSC-site.woff2?v=3") format("woff2");
   unicode-range: U+3000-303F, U+3400-9FFF, U+FF01-FFEF;
 }
 :root {

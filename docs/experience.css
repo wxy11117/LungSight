@@ -114,50 +114,51 @@
 }
 .guide-source a::after { width: .37em; height: .37em; transform: rotate(0); }
 
-/* A quieter, paper-like chapter for population statistics. */
+/* Keep population statistics on the same canvas as the lung atlas. */
 .site-shell > #challenge {
-  --paper: #e4ece7; --paper-ink: #182f33; --paper-copy: #435b5e; --paper-rule: #bccdc4;
-  --copy: var(--paper-copy); --rule: var(--paper-rule); --mint: #226459;
-  color: var(--paper-ink); background: var(--paper); border: 0;
-  box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax);
+  --panel: #102129; --rule: #344a50; --copy: #bed0d1; --mint: #8edbc9;
+  --chart-ink: #edf6f3; --chart-caption: #a9c0c1;
+  color: var(--chart-ink);
 }
 #challenge::before, #challenge .challenge-card::after, #challenge .burden-summary::after { content: none; }
-#challenge .section-heading h2 { color: var(--paper-ink); }
-#challenge .section-heading em, #challenge .burden-number small { color: #347464; }
+#challenge .section-heading em, #challenge .burden-number small { color: var(--mint); }
 #challenge .burden-dashboard {
   grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); min-height: 0;
-  border: 1px solid var(--paper-rule); border-radius: 15px; background: #f5f8f4;
-  box-shadow: 0 14px 35px -27px #3f6056;
+  border: 1px solid var(--rule); border-radius: 15px; background: var(--panel);
+  box-shadow: 0 18px 40px -32px #000;
 }
-#challenge .burden-summary { border-color: var(--paper-rule); background: #d5e3da; }
-#challenge .burden-summary :is(.mini-label, p), #challenge .burden-facts span { color: var(--paper-copy); }
-#challenge .burden-summary :is(.burden-number, strong, h3) { color: #183c36; }
-#challenge .burden-facts > div { border-color: #b0c4b9; }
-#challenge .burden-chart figcaption, #challenge .burden-bar strong { color: var(--paper-ink); }
-#challenge :is(.burden-chart figcaption small, .chart-source, .chart-note, .burden-bar span, .chart-grid) { color: #485f5b; }
-#challenge .chart-source a { color: #245e50; border-color: #8aafa3; }
+#challenge .burden-summary { border-color: var(--rule); background: linear-gradient(150deg, #183439, #11242b 80%); }
+#challenge .burden-summary > .mini-label { color: var(--mint); }
+#challenge .burden-summary :is(.burden-number, strong, h3),
+#challenge .burden-chart figcaption, #challenge .burden-bar strong { color: var(--chart-ink); }
+#challenge .burden-facts > div { border-color: var(--rule); }
+#challenge :is(.burden-chart figcaption small, .chart-source, .chart-note, .burden-bar span, .chart-grid) { color: var(--chart-caption); }
+#challenge .chart-source a { color: #a7e5d8; border-color: #608e88; }
+#challenge .chart-source a:is(:hover, :focus-visible) { color: #f0fff9; border-color: currentColor; }
+#challenge .chart-source a:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 #challenge .chart-stage { height: clamp(170px, 18vw, 235px); margin: 42px 0 25px; padding: 0; }
 #challenge .chart-grid { inset: 0; }
 #challenge .chart-grid span { height: 0; }
-#challenge .chart-grid span::after { background: #c9d6cd; }
+#challenge .chart-grid span::after { background: #334950; }
+#challenge .chart-grid span:last-child::after { background: #668084; }
 #challenge .burden-bars { position: absolute; inset: 0 2% 0 34px; padding: 0; height: 100%; gap: 9%; }
 #challenge .burden-bar { position: relative; display: block; height: 100%; }
 #challenge .burden-bar :is(strong, i, span) { position: absolute; left: 0; right: 0; margin-inline: auto; }
 #challenge .burden-bar strong { bottom: calc(var(--bar-height) + 4px); }
-#challenge .burden-bar i { bottom: 0; max-width: 64px; border: 0; border-radius: 4px 4px 0 0; box-shadow: none; background: #87ac9a; animation: none; }
-#challenge .burden-bar:nth-child(2) i { background: #558c77; }
-#challenge .burden-bar:last-child i { background: #285f51; }
+#challenge .burden-bar i { bottom: 0; max-width: 64px; border: 0; border-radius: 4px 4px 0 0; box-shadow: inset 0 1px #ffffff45; background: linear-gradient(#71979b, #507378); animation: none; }
+#challenge .burden-bar:nth-child(2) i { background: linear-gradient(#84c0b3, #598b83); }
+#challenge .burden-bar:last-child i { background: linear-gradient(#98e4ce, #64a89b); }
 #challenge .burden-bar span { top: calc(100% + 7px); }
-#challenge .burden-drivers { border-color: var(--paper-rule); background: transparent; }
-#challenge .burden-drivers > div { border-color: var(--paper-rule); }
-#challenge .burden-drivers strong, #challenge .challenge-card h3 { color: var(--paper-ink); }
-#challenge .burden-drivers span, #challenge .challenge-card b { color: #3b685b; }
-#challenge .challenge-grid { border-top: 1px solid var(--paper-rule); gap: 0; }
+#challenge .burden-drivers { border-color: var(--rule); background: #102027; }
+#challenge .burden-drivers > div { border-color: var(--rule); }
+#challenge .burden-drivers strong, #challenge .challenge-card h3 { color: var(--chart-ink); }
+#challenge .burden-drivers span, #challenge .challenge-card b { color: var(--mint); }
+#challenge .challenge-grid { border-top: 1px solid var(--rule); gap: 0; }
 #challenge .challenge-card, #challenge .challenge-card:hover {
   min-height: 0; overflow: visible; border: 0; border-radius: 0; padding: 24px clamp(14px, 2.2vw, 34px);
   background: transparent; box-shadow: none; translate: none; transform: none;
 }
-#challenge .challenge-card + .challenge-card { border-left: 1px solid var(--paper-rule); }
+#challenge .challenge-card + .challenge-card { border-left: 1px solid var(--rule); }
 #challenge .challenge-card .card-index, #challenge .challenge-card .line-icon { display: none; }
 #challenge .challenge-card h3 { margin: 0 0 9px; }
 
@@ -212,7 +213,7 @@
   .lung-figure figcaption { padding: 10px 13px; }
   .lung-stage[data-ready="true"] .model-status { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; }
   #challenge .challenge-card { padding: 18px 0; }
-  #challenge .challenge-card + .challenge-card { border-left: 0; border-top: 1px solid var(--paper-rule); }
+  #challenge .challenge-card + .challenge-card { border-left: 0; border-top: 1px solid var(--rule); }
   .model-opening { grid-template-columns: 1fr; }
   .model-opening .section-heading p { margin-top: 12px; }
   .impact-section .impact-card { padding: 20px 12px; }

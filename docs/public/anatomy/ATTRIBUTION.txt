@@ -1,27 +1,43 @@
-LungSight educational lung model and anterior-view illustration
-Files: hra-lung-lobes.glb and lungs-anterior.webp
+LungSight educational lung and airway atlas
+Files: hra-lung-lobes.glb, hra-airways.glb, lungs-anterior.webp,
+lungs-combined.webp, lungs-airway.webp
 
-Source: Kristen Browne and Heidi Schlehlein (2023).
-3D Reference Organ for Lung, Male v1.3. HuBMAP Human Reference Atlas.
-https://doi.org/10.48539/HBM737.FFBT.876
-
-The Human Reference Atlas model was based on the Visible Human Male dataset
+Sources
+Kristen Browne and Heidi Schlehlein (2023), HuBMAP Human Reference Atlas.
+All three reference organs were created from the Visible Human Male dataset
 provided by the U.S. National Library of Medicine.
 
-Source metadata and license declaration:
-https://raw.githubusercontent.com/hubmapconsortium/hra-kg/main/digital-objects/ref-organ/lung-male/v1.3/raw/metadata.yaml
-Source model:
+3D Reference Organ for Lung, Male v1.3
+https://doi.org/10.48539/HBM737.FFBT.876
 https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/v1.3/assets/3d-vh-m-lung.glb
-Original GLB SHA-256:
-97fcec4753c60d5a968b9d92cdc68fe66a44ab19d85dec843cda3a66d3ab43ab
+https://raw.githubusercontent.com/hubmapconsortium/hra-kg/main/digital-objects/ref-organ/lung-male/v1.3/raw/metadata.yaml
+Original GLB SHA-256: 97fcec4753c60d5a968b9d92cdc68fe66a44ab19d85dec843cda3a66d3ab43ab
 
-The original model and these LungSight adaptations are licensed under the
+3D Reference Organ for Trachea, Male v1.0
+https://doi.org/10.48539/HBM969.WCCJ.636
+https://cdn.humanatlas.io/digital-objects/ref-organ/trachea-male/v1.0/assets/3d-vh-m-trachea.glb
+https://raw.githubusercontent.com/hubmapconsortium/hra-kg/main/digital-objects/ref-organ/trachea-male/v1.0/raw/metadata.yaml
+Original GLB SHA-256: 0ba59ac521b0265dd70868e1b722f986a04fe3b4fcc1db950260219dcf978aae
+
+3D Reference Organ for Main Bronchus, Male v1.0
+https://doi.org/10.48539/HBM795.LVRX.842
+https://cdn.humanatlas.io/digital-objects/ref-organ/main-bronchus-male/v1.0/assets/3d-vh-m-main-bronchus.glb
+https://raw.githubusercontent.com/hubmapconsortium/hra-kg/main/digital-objects/ref-organ/main-bronchus-male/v1.0/raw/metadata.yaml
+Original GLB SHA-256: 6db5b11213570514f9c2f637423cd1b369ed6a796fb2f661193b708aba1733fa
+
+The original models and these LungSight adaptations are licensed under the
 Creative Commons Attribution 4.0 International license (CC BY 4.0).
 https://creativecommons.org/licenses/by/4.0/
 
-Adaptations by LungSight:
-The 20 bronchopulmonary segment meshes were grouped under their five parent
-lobes. Original vertex geometry, surface normals, dimensions, and orientation
-are retained. The model was re-centered and given new colors to distinguish
-lobes. Bronchial and hilar meshes were omitted. The WebP is an anterior
-render of the adapted mesh with the anatomical right lung on the viewer's left.
+Adaptations by LungSight
+The 20 bronchopulmonary segment meshes are grouped under five parent lobes.
+The walls of the trachea and bronchi, carina, and cartilage of the
+trachea and main bronchi are shown. Airway meshes were simplified for web
+delivery, grouped by structure, and assigned new illustrative surface colors.
+All parts use the original common reference coordinates with the same
+translation. Relative orientation and dimensions are preserved. Hilar meshes
+and the cartilage of the smaller bronchi are omitted.
+The three WebP images are anterior renders of these same models. The patient's
+anatomical right is on the viewer's left. The four interactive teaching
+landmarks were added by LungSight to illustrate example regions of involvement.
+The reference anatomy itself does not contain segmented disease.
