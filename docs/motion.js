@@ -164,101 +164,7 @@
     previewAnimation = animate(preview, [{ opacity: .35 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' });
   });
 
-  // A bounded 30 fps background, with fewer particles on touch screens.
-  const canvas = shell.querySelector('.interactive-background');
-  const context = canvas?.getContext('2d');
-  const pointer = { x: 0, y: 0, active: false };
-  let width = 0;
-  let height = 0;
-  let particles = [];
-  let canvasFrame = 0;
-  let lastFrame = 0;
-  let clock = 0;
-  const draw = delta => {
-    if (!context) return;
-    context.clearRect(0, 0, width, height);
-    clock += delta * .00025;
-    const step = delta / 33.33;
-    particles.forEach(point => {
-      point.x += point.vx * step;
-      point.y += point.vy * step;
-      if (point.x < -10) point.x = width + 10;
-      if (point.x > width + 10) point.x = -10;
-      if (point.y < -10) point.y = height + 10;
-      if (point.y > height + 10) point.y = -10;
-    });
-    if (finePointer.matches) {
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const first = particles[i], second = particles[j];
-          const distance = Math.hypot(first.x - second.x, first.y - second.y);
-          if (distance >= 115) continue;
-          context.beginPath();
-          context.moveTo(first.x, first.y);
-          context.lineTo(second.x, second.y);
-          context.strokeStyle = `rgba(98,188,221,${(1 - distance / 115) * .11})`;
-          context.lineWidth = .65;
-          context.stroke();
-        }
-      }
-    }
-    particles.forEach(point => {
-      const pulse = reduced() ? .7 : .65 + Math.sin(clock + point.phase) * .18;
-      context.beginPath();
-      context.arc(point.x, point.y, point.radius, 0, Math.PI * 2);
-      context.fillStyle = `rgba(112,218,232,${pulse * .65})`;
-      context.fill();
-    });
-    if (pointer.active && running() && finePointer.matches) {
-      const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 240);
-      glow.addColorStop(0, 'rgba(78,210,220,.07)');
-      glow.addColorStop(1, 'rgba(78,210,220,0)');
-      context.fillStyle = glow;
-      context.fillRect(pointer.x - 240, pointer.y - 240, 480, 480);
-    }
-  };
-  const tick = timestamp => {
-    canvasFrame = 0;
-    if (!running() || !context) return;
-    if (timestamp - lastFrame >= 1000 / 30) {
-      draw(lastFrame ? Math.min(64, timestamp - lastFrame) : 0);
-      lastFrame = timestamp;
-    }
-    canvasFrame = requestAnimationFrame(tick);
-  };
-  const startCanvas = () => {
-    if (context && running() && !canvasFrame) {
-      lastFrame = 0;
-      canvasFrame = requestAnimationFrame(tick);
-    }
-  };
-  const resizeCanvas = () => {
-    if (!context) return;
-    width = innerWidth;
-    height = innerHeight;
-    const density = Math.min(devicePixelRatio || 1, finePointer.matches ? 1.4 : 1);
-    canvas.width = Math.round(width * density);
-    canvas.height = Math.round(height * density);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    context.setTransform(density, 0, 0, density, 0, 0);
-    const count = reduced() ? 20 : finePointer.matches ? Math.min(64, Math.max(30, Math.round(width * height / 28000))) : 22;
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * width, y: Math.random() * height,
-      vx: (Math.random() - .5) * .26, vy: (Math.random() - .5) * .2,
-      radius: .65 + Math.random() * 1.6, phase: Math.random() * Math.PI * 2,
-    }));
-    draw(0);
-    startCanvas();
-  };
-  addEventListener('resize', resizeCanvas, { passive: true });
-  addEventListener('pointermove', event => {
-    if (!running() || !finePointer.matches || event.pointerType === 'touch') return;
-    pointer.x = event.clientX;
-    pointer.y = event.clientY;
-    pointer.active = true;
-  }, { passive: true });
-  root.addEventListener('pointerleave', () => { pointer.active = false; });
+  const particleScene = createParticleScene(shell, { running, reduced, finePointer });
 
   const applyPreference = () => {
     root.dataset.motion = reduced() ? 'reduced' : 'full';
@@ -268,11 +174,8 @@
     toggle.title = reducedPreference.matches ? '遵循系统的减少动态效果设置' : userPaused ? '开启页面动态效果' : '暂停页面动态效果';
     animations.forEach(animation => animation.cancel());
     pointerResets.forEach(reset => reset());
-    pointer.active = false;
-    cancelAnimationFrame(canvasFrame);
-    canvasFrame = 0;
     prepareReveals();
-    resizeCanvas();
+    particleScene.refresh();
     dispatchEvent(new CustomEvent('lungsight:motionchange'));
   };
   toggle.addEventListener('click', () => {
@@ -285,16 +188,14 @@
   document.addEventListener('visibilitychange', () => {
     root.dataset.pageHidden = String(document.hidden);
     if (document.hidden) {
-      cancelAnimationFrame(canvasFrame);
+      particleScene.pause();
       cancelAnimationFrame(scrollFrame);
-      canvasFrame = 0;
       scrollFrame = 0;
       animations.forEach(animation => animation.pause());
       pointerResets.forEach(reset => reset());
-      pointer.active = false;
     } else {
       animations.forEach(animation => { if (!reduced()) animation.play(); });
-      startCanvas();
+      particleScene.resume();
       scheduleScroll();
     }
   });

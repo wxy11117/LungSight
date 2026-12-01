@@ -91,7 +91,54 @@ html[data-motion="full"] .site-shell :is(.primary-button, .download-button, .nav
   to { opacity: 1; transform: none; }
 }
 
-.site-shell .interactive-background { opacity: .58; }
+.site-shell .interactive-background { opacity: .9; }
+html[data-motion="reduced"] .site-shell .interactive-background { opacity: .38; }
+
+.scan-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.scan-tools span:first-child { color: #93adb1; }
+
+.scan-replay {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(130, 222, 210, .25);
+  border-radius: 50%;
+  color: #b2e9e4;
+  background: rgba(81, 202, 191, .08);
+  font: 21px/1 Arial, sans-serif;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+
+.scan-replay:hover {
+  color: #ecfffd;
+  border-color: #83d7d0;
+  background: rgba(81, 202, 191, .21);
+}
+
+.scan-replay[hidden],
+html[data-motion="reduced"] .scan-replay { display: none; }
+
+.scan-particles {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+html[data-motion="full"] .is-particle-reveal .scan-particles { display: block; }
+
 .site-shell .scan-line { animation-duration: 6s; }
 .site-shell .float-chip { animation-duration: 7s; }
 .site-shell .orbit-a { animation-duration: 55s; }
@@ -139,7 +186,16 @@ html[data-motion="reduced"] .hero-visual .scan-card { transform: rotate(1.5deg);
 
 @media (max-width: 640px) {
   .motion-toggle { right: 12px; min-height: 40px; padding: 8px 11px; }
-  .site-shell .interactive-background { opacity: .35; }
+  .site-shell .interactive-background { opacity: .65; }
+  .site-shell .scan-head { height: 48px; padding-inline: 3px; }
+  .site-shell .scan-head span {
+    gap: 6px;
+    font-size: .67rem;
+    letter-spacing: .08em;
+    white-space: nowrap;
+  }
+  .scan-tools { gap: 7px; }
+  .scan-replay { width: 40px; height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -150,4 +206,5 @@ html[data-motion="reduced"] .hero-visual .scan-card { transform: rotate(1.5deg);
   }
   .site-shell [data-reveal] { opacity: 1 !important; transform: none !important; }
   .hero-visual .scan-card { transform: rotate(1.5deg) !important; }
+  .site-shell .scan-particles, .site-shell .scan-replay { display: none !important; }
 }
