@@ -1,0 +1,128 @@
+/* The miniature interfaces share the reading face. Align data without widening the controls. */
+:is(.workflow-console, .platform-browser, .platform-tabs, .demo-app,
+    .release-showcase, .app-release-gateway, .creator-footer) {
+  font-family: var(--font-ui);
+  --caption-size: .75rem;
+  --label-size: .8125rem;
+  --secondary-ink: #9fb5b9;
+}
+
+#workflow :is(.workflow-item > span, .workflow-item small, .workflow-preview-head,
+              .workflow-preview-copy > span, .workflow-metrics strong,
+              .file-stream span, .data-core small, .audit-orbit > span,
+              .audit-checks small, .compare-cards small, .compare-cards strong,
+              .compare-cards > i, .model-nodes > span, .consensus-node small,
+              .consensus-node strong, .evidence-stack strong, .guidance-path i,
+              .human-decision b),
+.platform-browser :is(.platform-browser-bar > span, .platform-rail > b, .panel-head small,
+                      .panel-head > span, .dag-node > span, .dag-node small,
+                      .overview-metrics strong, .overview-metrics small, .overview-row strong,
+                      .monitor-card-head > b, .monitor-axis, .model-health > div,
+                      .monitor-log time, .monitor-log > p > b),
+.demo-app :is(.app-brand small, .case-button > span, .case-button small, .upload-button small,
+              .local-box small, .viewer-toolbar b, .toolbar-actions, .coordinate,
+              .image-meta, .result-head i, .result-primary > span, .probability b, .ai-note > span),
+.section :is(.release-feature-grid article > span, .app-release-brand small,
+             .release-progress > span > i, .release-action > span),
+.creator-footer :is(.creator-caption, .creator-contact > a i, .footer-brand small) {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Module picker and its six illustrated preview states. */
+#workflow :is(.workflow-item small, .workflow-preview-copy > span, .workflow-preview-head,
+              .workflow-metrics span, .workflow-safety, .data-core small, .data-core > span,
+              .audit-checks small, .compare-cards small, .compare-cards span,
+              .model-nodes small, .consensus-node small, .consensus-node span,
+              .evidence-stack span, .guidance-path small) {
+  font-size: var(--caption-size);
+  line-height: 1.45;
+  color: var(--secondary-ink);
+}
+#workflow :is(.workflow-preview-head, .workflow-preview-copy > span) { letter-spacing: .055em; }
+#workflow .workflow-preview-copy p { font-size: .9375rem; line-height: 1.7; color: #afc2c5; }
+#workflow :is(.workflow-metrics strong, .file-stream span, .audit-checks > span,
+              .model-nodes > span, .guidance-path > span, .human-decision span) {
+  font-size: var(--label-size);
+  line-height: 1.4;
+}
+#workflow :is(.human-decision b, .guidance-path i),
+#workflow .file-stream span::before { font-size: .6875rem; }
+
+/* Task, DAG and monitoring views. Keep nodes and status badges distinguishable at a glance. */
+#workflow .platform-tabs button, .platform-browser .platform-browser-bar > button {
+  font: 600 var(--label-size)/1.4 var(--font-ui);
+}
+.platform-browser :is(.platform-browser-bar > span, .platform-rail > b, .panel-head small,
+                      .panel-head > span, .dag-node > span, .dag-node small, .dag-node > b,
+                      .dag-legend span, .overview-metrics small, .overview-table-head,
+                      .overview-row > b, .monitor-card-head > b small, .monitor-card-head > b.live,
+                      .monitor-axis, .model-health > div, .monitor-log time, .monitor-log > p > b) {
+  font-size: var(--caption-size);
+  line-height: 1.35;
+}
+.platform-browser :is(.overview-metrics span, .overview-row, .overview-row strong,
+                      .monitor-card-head, .monitor-log > p, .dag-node strong) {
+  font-size: var(--label-size);
+  line-height: 1.4;
+}
+.platform-browser :is(.dag-legend span, .dag-node small, .dag-node > span, .overview-table-head,
+                      .monitor-axis, .model-health > div, .monitor-log > p) { color: var(--secondary-ink); }
+.platform-browser .dag-node small, .platform-browser .dag-node strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.platform-browser .monitor-log > p { grid-template-columns: 8ch 6ch minmax(0,1fr); gap: .65rem; }
+
+/* Embedded example viewer. Image overlays belong to the demo only. */
+.demo-app :is(.app-brand small, .aside-title, .case-button > span, .case-button small,
+              .upload-button small, .local-box small, .viewer-toolbar b, .toolbar-actions,
+              .coordinate, .image-meta, .result-head i, .result-primary small,
+              .probability b, .ai-note > span) {
+  font-size: var(--caption-size);
+  line-height: 1.4;
+}
+.demo-app :is(.case-button small, .aside-title, .local-box small, .viewer-toolbar b,
+              .coordinate, .image-meta, .result-primary small, .probability > div, .ai-note p) {
+  color: var(--secondary-ink);
+}
+.demo-app :is(.local-box, .viewer-toolbar, .viewer-footer, .probability > div,
+              .ai-note p, .run-button) { font-size: var(--label-size); line-height: 1.5; }
+.demo-app :is(.case-button b, .result-head, .app-brand b) { font-size: .9375rem; }
+.demo-app .case-button b, .demo-app .run-button { font-family: var(--font-ui); }
+.demo-app .viewer-panel { grid-template-rows: minmax(60px,auto) minmax(0,1fr) minmax(42px,auto); }
+.demo-app :is(.viewer-toolbar, .viewer-footer, .toolbar-actions) { flex-wrap: wrap; row-gap: .2rem; }
+
+/* Release notes, installer details and contacts. */
+.section :is(.release-feature-grid article > span, .app-release-brand small,
+             .release-progress > span > i, .release-progress small, .release-action > span,
+             .release-action > small),
+.creator-footer :is(.creator-caption, .footer-brand small, .creator-contact > a i,
+                    .creator-contact > small, .footer-bottom) {
+  font-size: var(--caption-size);
+  line-height: 1.5;
+}
+.section :is(.release-progress small, .release-action > small),
+.creator-footer :is(.creator-caption, .footer-brand small, .creator-contact > small) {
+  color: var(--secondary-ink);
+}
+.section .release-progress b, .creator-footer .footer-brand b { font-size: var(--label-size); }
+.section .release-action > strong { font-size: 1rem; }
+.section .release-action small a { font-family: var(--font-ui); color: #9fd8cd; }
+.creator-footer .creator-contact > a b { font-family: var(--font-data); font-size: .875rem; }
+.creator-footer :is(.footer-links > span, .creator-contact > span) { font-size: .9375rem; font-weight: 600; }
+
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .section .release-progress { gap: .35rem; }
+  .section .release-progress > span { min-width: 0; grid-template-columns: 1.25rem minmax(0, 1fr); column-gap: .35rem; }
+  .section .release-progress > span > i { width: 1.25rem; height: 1.25rem; }
+  .section .release-progress b { white-space: normal; line-height: 1.3; }
+}
+@media (max-width: 1100px) {
+  .platform-browser .dag-node { grid-template-columns: 1.25rem 1.75rem minmax(0,1fr); gap: .4rem; }
+}
+@media (max-width: 700px) {
+  .demo-app :is(.viewer-toolbar, .viewer-footer) { padding: .45rem .75rem; }
+  #workflow .workflow-preview-head { flex-wrap: wrap; gap: .3rem; }
+  .platform-browser .panel-head { flex-wrap: wrap; gap: .5rem; }
+}

@@ -10,6 +10,8 @@
 }
 
 .site-shell > .section {
+  --reading-size: clamp(.9375rem, .89rem + .15vw, 1rem);
+  --caption-size: .8125rem;
   padding: clamp(62px, 6.4vw, 96px) 0;
   border-top: 1px solid var(--rule);
   scroll-margin-top: 68px;
@@ -39,22 +41,26 @@
 
 .section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) h2 {
   color: #f2f7f6;
-  font-size: clamp(2.2rem, 3.7vw, 3.55rem);
-  font-weight: 620;
-  line-height: 1.2;
-  letter-spacing: -.045em;
+  font: 600 clamp(2.25rem, 4.2vw, 4rem)/1.22 var(--font-ui);
+  letter-spacing: -.025em;
 }
 
 .section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) h2 em {
   color: #a5c4bf;
   background: none;
-  font-weight: 490;
+  font-style: normal;
+  font-weight: inherit;
 }
 
 .section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) p {
   color: var(--copy);
-  font-size: 1rem;
-  line-height: 1.85;
+  font: 400 var(--reading-size)/1.85 var(--font-ui);
+}
+
+.section > .section-kicker,
+:is(.burden-summary, .bento-card, .evidence-loop, .roadmap-copy, .medical-disclaimer) > .mini-label {
+  font: 600 .75rem/1.5 var(--font-ui);
+  letter-spacing: .075em;
 }
 
 .section :is(.burden-dashboard, .workflow-stage, .platform-browser, .tech-graph-shell, .demo-app, .roadmap, .release-showcase, .app-release-gateway) {
@@ -103,6 +109,9 @@
 .section .burden-number {
   margin-top: clamp(32px, 4vw, 60px);
   color: #effaf7;
+  font-family: var(--font-data);
+  font-weight: 550;
+  letter-spacing: -.045em;
   font-variant-numeric: tabular-nums;
   text-shadow: none;
 }
@@ -123,6 +132,63 @@
 
 .section .chart-source a, .section .responsibility-sources a { color: #9edbd0; }
 .section .bento-main { background: linear-gradient(148deg, #173139, #0c171e 78%); }
+
+.section :is(.burden-summary, .challenge-card, .bento-card, .pipeline-step, .responsibility-card) h3,
+.section .impact-card strong {
+  font: 600 clamp(1.125rem, 1.45vw, 1.375rem)/1.45 var(--font-ui);
+  letter-spacing: -.015em;
+}
+
+.section :is(.burden-summary, .challenge-card, .bento-card, .privacy-card, .impact-card, .responsibility-card, .roadmap-copy, .medical-disclaimer) p {
+  color: var(--copy);
+  font: 400 var(--reading-size)/1.8 var(--font-ui);
+  letter-spacing: normal;
+}
+
+.section :is(.big-number, .burden-facts strong, .chart-grid, .burden-bar strong, .burden-bar span,
+  .burden-drivers span, .card-index, .pipeline-step > span, .pipeline-step code, .fold-chart span,
+  .workflow-stats strong, .ecosystem-summary strong, .roadmap-track i, .boundary-flow i) {
+  font-family: var(--font-data);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.section .big-number { font-weight: 550; letter-spacing: -.045em; }
+.section :is(.chart-grid, .burden-bar span, .burden-chart figcaption small, .fold-chart span) {
+  color: #9cafb4;
+  font-size: .75rem;
+}
+
+.section .burden-chart figcaption small, .section .chart-source {
+  font-family: var(--font-ui);
+  letter-spacing: normal;
+}
+
+.section :is(.burden-drivers strong, .source-row strong, .roadmap-track strong) {
+  font: 600 .9375rem/1.45 var(--font-ui);
+}
+
+.section :is(.chart-note, .burden-facts span, .burden-drivers small, .pipeline-step p,
+  .source-row small, .guideline-more small, .roadmap-track p, .evidence-loop > p) {
+  color: var(--copy);
+  font: 400 var(--caption-size)/1.65 var(--font-ui);
+}
+
+.section :is(.burden-bar strong, .pipeline-step code) {
+  font-size: .8125rem;
+  letter-spacing: .01em;
+}
+
+.section :is(.source-column-head small, .source-row > em, .guideline-row > i, .roadmap-track span,
+  .privacy-card > em, .responsibility-card > b, .responsibility-status small, .privacy-kicker) {
+  font: 500 .6875rem/1.5 var(--font-ui);
+  letter-spacing: .035em;
+}
+
+.section :is(.source-column-head small, .guideline-row > i, .roadmap-track span,
+  .privacy-card > em, .responsibility-card > b, .responsibility-status small) { color: #9bb1b4; }
+.section .responsibility-sources > span { font: 500 .75rem/1.5 var(--font-ui); }
+
 .section :is(.workflow-stats, .ecosystem-summary, .tech-graph-stats) strong {
   color: #f0f8f5;
   font-variant-numeric: tabular-nums;
@@ -147,6 +213,37 @@
 }
 
 .section .source-column-head { border-bottom-color: #3d565c; }
+
+.tech-graph-section .tech-graph-toolbar {
+  color: #b1c3c8;
+  font: 550 .75rem/1.45 var(--font-ui);
+  letter-spacing: .055em;
+}
+.tech-graph-toolbar > span { color: #b1c3c8; }
+.tech-graph-section .tech-node > span {
+  font: 600 clamp(.72rem, .86vw, .81rem)/1.35 var(--font-ui);
+}
+.tech-node.model.primary > span { font-size: .82rem; }
+.tech-graph-section .tech-node > small { color: #a5b8bd; font-size: .66rem; line-height: 1.35; }
+.tech-node.model.auxiliary > small { color: #95bab7; }
+.tech-graph-section .tech-detail > strong { font: 560 .91rem/1.5 var(--font-data); font-variant-numeric: tabular-nums; }
+.tech-graph-section .tech-detail h3 { font-weight: 600; }
+.tech-graph-section .tech-detail-type,
+.tech-detail > div:first-child > small,
+.tech-detail-dock aside .mini-label,
+.model-selection-note > span { font: 550 .73rem/1.45 var(--font-ui); letter-spacing: .045em; }
+.tech-detail > div:first-child > small, .tech-detail-dock aside .mini-label, .model-selection-note > span { color: #a2b8bd; }
+.tech-detail-dock :is(.tech-detail, aside) > p { color: #b5c8cc; font: 400 var(--reading-size)/1.75 var(--font-ui); }
+.tech-detail-foot, .tech-detail-dock > aside > div span, .model-selection-note > p {
+  color: #aec1c5; font: 450 var(--caption-size)/1.65 var(--font-ui);
+}
+.tech-graph-section .model-selection-note > strong { color: #add0cd; font-size: .79rem; }
+.tech-graph-section .model-selection-note > strong:first-of-type { color: #85e2d5; }
+@media (max-width: 760px) {
+  .tech-graph-section .tech-node > span { font-size: .88rem; }
+  .tech-graph-section .tech-node > small { font-size: .75rem; }
+}
+
 .section .source-row { border-bottom-color: rgba(174, 204, 208, .13); }
 .section .source-column-head b { color: #e9f2f1; font-size: 1.06rem; }
 .section .evidence-loop, .section .medical-disclaimer {
@@ -213,8 +310,9 @@
     min-width: 0;
   }
   .section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) h2 {
-    font-size: clamp(1.75rem, 6.7vw, 2.4rem);
+    font-size: clamp(1.85rem, 7vw, 2.5rem);
     line-height: 1.29;
+    letter-spacing: -.02em;
   }
   .section :is(.burden-dashboard, .workflow-stage, .platform-browser, .tech-graph-shell, .demo-app, .roadmap, .release-showcase, .app-release-gateway) {
     border-radius: 12px;

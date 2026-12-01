@@ -1,13 +1,34 @@
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./public/fonts/inter/Inter-latin.woff2") format("woff2");
+}
+/* The CJK subset contains the Chinese text used by this site. System fonts cover new characters. */
+@font-face {
+  font-family: "LungSight CJK";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./public/fonts/noto-sans-sc/NotoSansSC-site.woff2") format("woff2");
+  unicode-range: U+3000-303F, U+3400-9FFF, U+FF01-FFEF;
+}
 :root {
-  --font-geist-sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-geist-mono: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace;
+  --font-ui: "Inter", "LungSight CJK", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-data: var(--font-ui);
+  --font-code: "Cascadia Mono", Consolas, "LungSight CJK", monospace;
+  --font-geist-sans: var(--font-ui);
+  --font-geist-mono: var(--font-data);
   --rail: min(1280px, calc(100% - clamp(40px, 8vw, 128px)));
   --platinum: #f1f6f5;
   --jade: #8ee7d3;
   --line: rgba(170, 202, 206, .21);
 }
 
-body { font-family: var(--font-geist-sans); }
+body, button, input, select, textarea { font-family: var(--font-ui); }
+.site-shell :is(code, pre, kbd, samp) { font-family: var(--font-code); }
+.site-shell .motion-toggle { font-family: var(--font-ui); }
 .site-shell {
   background: radial-gradient(ellipse 90% 690px at 82% 200px, #10252c 0%, transparent 73%),
     linear-gradient(145deg, #0b151c, #081219 45%, #0c181e);
@@ -41,15 +62,15 @@ body { font-family: var(--font-geist-sans); }
 }
 .masthead-inner .brand { gap: 10px; margin-right: auto; white-space: nowrap; }
 .masthead-inner .brand-mark { width: 50px; height: 54px; }
-.brand-word { color: var(--platinum); font: 650 1.45rem/1 var(--font-geist-sans); letter-spacing: -.045em; }
+.brand-word { color: var(--platinum); font: 630 1.45rem/1 var(--font-ui); letter-spacing: -.03em; }
 .masthead-inner .brand b {
   padding-left: 10px; margin: 0; border-left: 1px solid var(--line);
-  color: #a9c0c3; font-size: .85rem; font-weight: 550; letter-spacing: .06em;
+  color: #b5c7c9; font-size: .86rem; font-weight: 500; letter-spacing: .045em;
 }
 .masthead-inner .nav-links { display: flex; align-items: stretch; align-self: stretch; gap: clamp(14px, 2.1vw, 34px); }
 .masthead-inner .nav-links a {
   position: relative; display: grid; place-items: center; padding: 0 2px;
-  border-radius: 0; color: #a9bac0; font-size: .88rem; white-space: nowrap;
+  border-radius: 0; color: #b8c8cc; font-size: .91rem; font-weight: 500; white-space: nowrap;
 }
 .masthead-inner .nav-links a:hover, .site-shell .masthead-inner .nav-links a[aria-current] {
   color: #eff9f5; background: transparent; box-shadow: none;
@@ -58,7 +79,7 @@ body { font-family: var(--font-geist-sans); }
   content: ""; position: absolute; bottom: -1px; height: 2px; inset-inline: 0; background: var(--jade);
 }
 .masthead-inner .nav-more { margin: 0; font-size: .88rem; color: #b5c6c9; }
-.masthead-inner .nav-more summary { min-height: 40px; gap: 9px; padding: 0 4px; border-radius: 4px; }
+.masthead-inner .nav-more summary { min-height: 40px; gap: 9px; padding: 0 4px; border-radius: 4px; white-space: nowrap; }
 .masthead-inner .nav-more summary span {
   width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg);
 }
@@ -90,16 +111,16 @@ body { font-family: var(--font-geist-sans); }
 .hero-copy { min-width: 0; }
 .hero .eyebrow {
   gap: 10px; margin: 0 0 22px; padding: 0; border: 0; background: transparent;
-  font: 600 .83rem/1.5 var(--font-geist-sans); color: #bbcdc9; letter-spacing: .12em;
+  font: 550 .86rem/1.5 var(--font-ui); color: #bbcdc9; letter-spacing: .065em;
 }
 .hero .eyebrow i { width: 23px; height: 2px; border-radius: 0; background: var(--jade); box-shadow: none; animation: none; }
 .hero .eyebrow a { margin-left: 4px; padding-left: 13px; border-left: 1px solid #415459; color: var(--jade); letter-spacing: .02em; }
 .hero h1 {
   margin: 0; color: var(--platinum); font-size: clamp(3.2rem, 5.05vw, 5.05rem);
-  line-height: 1.16; font-weight: 650; letter-spacing: -.052em;
+  line-height: 1.16; font-weight: 620; letter-spacing: -.025em;
 }
 .hero h1 span { color: #aed8cf; background: none; }
-.hero .hero-lead { max-width: 31em; margin-top: 22px; color: #bbcad0; font: 400 clamp(1rem, 1.18vw, 1.12rem)/1.87 var(--font-geist-sans); }
+.hero .hero-lead { max-width: 31em; margin-top: 22px; color: #c4d1d5; font: 400 clamp(1rem, 1.18vw, 1.12rem)/1.8 var(--font-ui); }
 .hero .hero-actions { flex-flow: row wrap; align-items: center; gap: 12px; margin-top: 28px; }
 .hero .hero-visual { min-width: 0; min-height: 0; margin: 0; padding: 8px 0; }
 .hero .orbit { width: 95%; height: auto; aspect-ratio: 1; border-color: rgba(121, 211, 203, .095); pointer-events: none; }
@@ -121,7 +142,7 @@ html[data-motion="reduced"] .hero .hero-visual .product-viewer { transform: none
 .viewer-tabs button { padding: 0 1px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #a5b6bb; font: 500 .87rem var(--font-geist-sans); cursor: pointer; }
 .viewer-tabs button[aria-selected="true"] { border-bottom-color: var(--jade); color: #ecf8f5; }
 .viewer-tabs button:focus-visible { outline-offset: -4px; }
-.viewer-head .scan-tools { color: #a6c3c4; font: 500 .67rem var(--font-geist-mono); letter-spacing: .07em; }
+.viewer-head .scan-tools { color: #afc8c9; font: 550 .73rem var(--font-data); letter-spacing: .06em; }
 .viewer-head .scan-replay { width: 34px; height: 34px; border-radius: 6px; }
 .product-viewer[data-view="workbench"] .scan-tools, .product-viewer [hidden] { display: none; }
 .product-viewer .scan-frame, .product-viewer .workbench-image { display: block; width: 100%; aspect-ratio: 438/256; border-radius: 0; background: #020607; }
@@ -145,10 +166,10 @@ html[data-motion="reduced"] .hero .hero-visual .product-viewer { transform: none
 }
 .fact { min-width: 0; display: grid; gap: 5px; align-content: center; }
 .fact + .fact, .hero-evidence .metric-note { padding-left: clamp(14px, 2vw, 32px); border-left: 1px solid var(--line); }
-.fact strong { font: 550 clamp(1.7rem, 2.4vw, 2.35rem)/1.1 var(--font-geist-sans); color: #edf5f3; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.fact strong { font: 560 clamp(1.7rem, 2.4vw, 2.35rem)/1.1 var(--font-data); color: #edf5f3; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .fact strong span { font-size: .54em; font-weight: 500; letter-spacing: 0; }
 .fact small { color: #aabcc1; font-size: .81rem; }
-.hero-evidence .metric-note { margin: 0; align-self: stretch; color: #9db2b8; font: 400 .79rem/1.7 var(--font-geist-sans); letter-spacing: .01em; }
+.hero-evidence .metric-note { margin: 0; align-self: stretch; color: #aec1c6; font: 400 .82rem/1.65 var(--font-ui); }
 .metric-note b { display: block; margin-bottom: 2px; color: #d4e1e2; font-size: .83rem; font-weight: 600; }
 .creator-lockup { display: flex; align-items: center; gap: 16px; margin: 18px 0; }
 .creator-lockup .brand-mark { width: 108px; height: 112px; }
@@ -206,7 +227,7 @@ html[data-motion="reduced"] .hero .hero-visual .product-viewer { transform: none
   .viewer-head .scan-tools { gap: 6px; }
   .viewer-head .scan-replay { width: 36px; height: 36px; }
   .hero-evidence { grid-template-columns: 1.22fr 1fr .88fr; margin: 0; padding-block: 19px; row-gap: 15px; }
-  .fact small { font-size: .73rem; }
+  .fact small { font-size: .8rem; line-height: 1.45; }
   .hero-evidence .metric-note { grid-column: 1/-1; padding: 11px 0 0; border: 0; border-top: 1px solid var(--line); }
   .metric-note b { display: inline; margin-right: 8px; }
   .preview-foot { padding: 11px 13px; }
@@ -214,7 +235,9 @@ html[data-motion="reduced"] .hero .hero-visual .product-viewer { transform: none
 }
 @media (max-width: 365px) {
   .viewer-head .scan-tools span { display: none; }
-  .masthead-inner { gap: 7px; }
+  .masthead-inner { gap: 6px; }
+  .masthead-inner .brand-mark { width: 32px; }
+  .masthead-inner .nav-cta { padding-inline: 8px; }
   .fact + .fact { padding-left: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
