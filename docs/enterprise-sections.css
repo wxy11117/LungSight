@@ -1,0 +1,224 @@
+/* Shared rails, type and surfaces for the content below the hero. */
+.site-shell > :is(.section, .creator-footer) {
+  --panel: #0c171e;
+  --inset-panel: #101e26;
+  --rule: rgba(174, 204, 208, .2);
+  --copy: #adbec3;
+  --mint: #73e6d2;
+  width: min(1280px, calc(100% - clamp(40px, 8vw, 128px)));
+  margin-inline: auto;
+}
+
+.site-shell > .section {
+  padding: clamp(62px, 6.4vw, 96px) 0;
+  border-top: 1px solid var(--rule);
+  scroll-margin-top: 68px;
+}
+
+.site-shell > .technology-section { background: transparent; }
+.section .tech-glow, .section .responsibility-glow { opacity: .35; }
+.section .section-kicker {
+  gap: 12px;
+  color: var(--mint);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+
+.section .section-kicker > span { display: none; }
+.section .section-kicker::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+}
+
+.section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) {
+  margin-top: 22px;
+}
+
+.section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) h2 {
+  color: #f2f7f6;
+  font-size: clamp(2.2rem, 3.7vw, 3.55rem);
+  font-weight: 620;
+  line-height: 1.2;
+  letter-spacing: -.045em;
+}
+
+.section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) h2 em {
+  color: #a5c4bf;
+  background: none;
+  font-weight: 490;
+}
+
+.section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) p {
+  color: var(--copy);
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.section :is(.burden-dashboard, .workflow-stage, .platform-browser, .tech-graph-shell, .demo-app, .roadmap, .release-showcase, .app-release-gateway) {
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .035), 0 18px 48px rgba(0, 0, 0, .16);
+}
+
+.section :is(.burden-dashboard, .pipeline, .workflow-console, .ecosystem-grid, .tech-graph-shell, .demo-app, .responsibility-cards) {
+  margin-top: clamp(30px, 3.6vw, 54px);
+}
+
+.section :is(.challenge-card, .bento-card, .responsibility-card, .privacy-card, .impact-card, .release-feature-grid article) {
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.section :is(.challenge-card, .bento-card, .responsibility-card, .privacy-card, .impact-card, .roadmap-copy, .medical-disclaimer, .release-feature-grid) p {
+  color: var(--copy);
+  font-size: .96rem;
+  line-height: 1.8;
+}
+
+.section .challenge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 270px;
+  padding: clamp(20px, 2.3vw, 32px);
+}
+
+.section .challenge-card h3 { margin-top: 24px; }
+.section .challenge-card b {
+  position: static;
+  margin-top: auto;
+  padding-top: 22px;
+  color: #a1beb9;
+}
+
+.section .burden-summary {
+  background: linear-gradient(148deg, #173139, #101d25 75%);
+}
+
+.section .burden-number {
+  margin-top: clamp(32px, 4vw, 60px);
+  color: #effaf7;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+
+.section .burden-bar i {
+  border-radius: 4px 4px 0 0;
+  border: 0;
+  background: linear-gradient(0deg, #225556, #72dcc6);
+  box-shadow: inset 0 1px rgba(214, 255, 244, .45);
+}
+
+.section .chart-note, .section .chart-source, .section .tech-source-note,
+.section .demo-disclaimer, .section .release-screenshot figcaption {
+  color: #a4b7bb;
+  font-size: .81rem;
+  line-height: 1.7;
+}
+
+.section .chart-source a, .section .responsibility-sources a { color: #9edbd0; }
+.section .bento-main { background: linear-gradient(148deg, #173139, #0c171e 78%); }
+.section :is(.workflow-stats, .ecosystem-summary, .tech-graph-stats) strong {
+  color: #f0f8f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.section :is(.workflow-stats, .ecosystem-summary, .tech-graph-stats) span {
+  color: var(--copy);
+  font-size: .82rem;
+}
+
+.section .workflow-item { color: #aabdc1; }
+.section .workflow-item:is(:hover, .active) {
+  color: #f1f8f6;
+  background: linear-gradient(90deg, rgba(91, 204, 179, .16), rgba(91, 204, 179, .025) 90%);
+}
+
+.section .workflow-item.active::before { background: var(--mint); }
+.section .workflow-item.active > :is(span, em) { color: var(--mint); }
+.section :is(.platform-browser-bar, .tech-graph-toolbar, .viewer-toolbar, .viewer-footer) {
+  background: #101e26;
+  border-color: var(--rule);
+}
+
+.section .source-column-head { border-bottom-color: #3d565c; }
+.section .source-row { border-bottom-color: rgba(174, 204, 208, .13); }
+.section .source-column-head b { color: #e9f2f1; font-size: 1.06rem; }
+.section .evidence-loop, .section .medical-disclaimer {
+  border-color: var(--rule);
+  border-radius: 14px;
+  background: linear-gradient(110deg, #142a30, var(--panel) 58%);
+}
+
+.demo-section :is(.case-sidebar, .result-panel) {
+  background: var(--panel);
+  border-color: var(--rule);
+}
+
+.demo-section .case-button.active {
+  color: #e8fff8;
+  background: #17312f;
+  border-color: #34574f;
+}
+
+.demo-section .case-button b { font-size: .88rem; }
+.section .release-feature-grid article { background: var(--inset-panel); }
+.section .release-document-links a { color: #a3eddb; }
+.section .release-action > .download-button {
+  min-height: 46px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #85ebd6;
+  color: #09231e;
+  font-size: .89rem;
+  font-weight: 680;
+  text-align: center;
+}
+
+.section .release-action > .download-button:hover { background: #acf3e4; }
+.section .release-action > .download-button i { color: inherit; }
+.section .app-release-brand p { color: var(--copy); font-size: .83rem; line-height: 1.6; }
+.section .app-release-brand small, .section .release-action > span { color: #99b1b5; font-size: .72rem; }
+.section .responsibility-sources { flex-wrap: wrap; color: var(--copy); font-size: .77rem; }
+
+.creator-footer .creator-footer-main { border-top-color: var(--rule); }
+.creator-footer .creator-logo-image { width: min(330px, 100%); filter: none; }
+.creator-footer :is(.creator-brand p, .footer-links a, .creator-contact > a) {
+  color: var(--copy);
+  font-size: .91rem;
+  line-height: 1.65;
+}
+
+.creator-footer .creator-contact > a b { font-size: .83rem; }
+.creator-footer .footer-links a:hover { color: var(--mint); }
+.creator-footer .footer-bottom { border-color: var(--rule); color: #a2b4b9; }
+
+@media (min-width: 1101px) and (max-width: 1250px) {
+  .section .app-release-gateway { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; }
+}
+
+@media (max-width: 760px) {
+  .site-shell > :is(.section, .creator-footer) { width: calc(100% - 36px); }
+  .site-shell > .section { padding-block: 50px; }
+  .demo-section > :is(.section-heading, .section-kicker) { margin-inline: 0; }
+  .section .platform-browser { margin-inline: 0; }
+  .section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) {
+    gap: 20px;
+    min-width: 0;
+  }
+  .section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) h2 {
+    font-size: clamp(1.75rem, 6.7vw, 2.4rem);
+    line-height: 1.29;
+  }
+  .section :is(.burden-dashboard, .workflow-stage, .platform-browser, .tech-graph-shell, .demo-app, .roadmap, .release-showcase, .app-release-gateway) {
+    border-radius: 12px;
+  }
+  .section .workflow-stats { min-width: 0; }
+  .section .challenge-card { min-height: 0; }
+}
