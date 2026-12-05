@@ -1,4 +1,4 @@
-"""Render the website's silent lung-light loop from its two registered HRA meshes.
+"""Render the website's interactive lighting atlas, still and silent loop from its HRA meshes.
 
 Requires NumPy, Pillow and FFmpeg (on PATH or supplied by imageio-ffmpeg).
 """
@@ -143,6 +143,21 @@ def render(fields, t):
     return Image.fromarray(np.uint8(np.clip(image, 0, 255)))
 
 
+def save_lighting_atlas(fields, destination):
+    # The live shader interpolates adjacent poses. RGB store coverage, surface relief
+    # and airways. The spare twelfth tile holds the same 7 × 8 glyphs as the movie.
+    tile_w, tile_h = 400, 368
+    sheet = Image.new("RGB", (4 * tile_w, 3 * tile_h))
+    for i, (mask, shell, airway, rim) in enumerate(fields):
+        rgb = np.stack((mask, np.minimum(1, shell + .5 * rim), airway), axis=-1)
+        view = Image.fromarray(np.uint8(np.clip(rgb, 0, 1) * 255))
+        view = view.crop((154, 0, 686, H)).resize((tile_w, tile_h), Image.Resampling.LANCZOS)
+        sheet.paste(view, (i % 4 * tile_w, i // 4 * tile_h))
+    glyphs = Image.fromarray(np.uint8(np.concatenate(GLYPHS, axis=1) * 255))
+    sheet.paste(glyphs.convert("RGB"), (3 * tile_w, 2 * tile_h))
+    sheet.save(destination, lossless=True, method=6)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--preview", type=Path, help="write four frames for visual review")
@@ -163,6 +178,8 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT) as folder:
         out = Path(folder) / "lung-light.mp4"
         poster = Path(folder) / "lung-light-poster.webp"
+        atlas = Path(folder) / "lung-light-poses.webp"
+        save_lighting_atlas(fields, atlas)
         command = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo",
                    "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-an",
                    "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p",
@@ -177,6 +194,7 @@ def main():
                 raise RuntimeError("FFmpeg could not finish the lung-light loop")
         out.replace(ROOT / out.name)
         poster.replace(ROOT / poster.name)
+        atlas.replace(ROOT / atlas.name)
 
 
 if __name__ == "__main__":
