@@ -1,6 +1,6 @@
 LungSight educational lung and airway atlas
 Files: hra-lung-lobes.glb, hra-airways.glb, lungs-anterior.webp,
-lungs-combined.webp, lungs-airway.webp
+lungs-combined.webp, lungs-airway.webp, hero-lung.webp
 
 Sources
 Kristen Browne and Heidi Schlehlein (2023), HuBMAP Human Reference Atlas.
@@ -37,7 +37,7 @@ delivery, grouped by structure, and assigned new illustrative surface colors.
 All parts use the original common reference coordinates with the same
 translation. Relative orientation and dimensions are preserved. Hilar meshes
 and the cartilage of the smaller bronchi are omitted.
-The three WebP images are anterior renders of these same models. The patient's
+The three atlas-layer WebP images are anterior renders of these models. The patient's
 anatomical right is on the viewer's left. The four interactive teaching
 landmarks were added by LungSight to illustrate example regions of involvement.
 The reference anatomy itself does not contain segmented disease.
@@ -47,3 +47,5 @@ same lung, trachea and bronchus meshes. LungSight projected the surfaces at
 multiple angles and added moving light and typographic textures for the website.
 lung-light-poses.webp contains 11 projections of these meshes and the character
 sheet used to relight them interactively in the website's opening scene.
+The homepage foreground model displays hra-lung-lobes.glb and hra-airways.glb
+with teal and amber lighting. hero-lung.webp is its transparent anterior view.

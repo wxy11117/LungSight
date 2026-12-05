@@ -566,7 +566,7 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
 <link rel="stylesheet" href="./workflow-experience.css?v=2">
 <link rel="stylesheet" href="./graph-experience.css?v=1">
 <link rel="stylesheet" href="./product-experience.css?v=2">
-<link rel="stylesheet" href="./light-motion.css?v=3"></head><body><main class="site-shell">
+<link rel="stylesheet" href="./light-motion.css?v=4"></head><body><main class="site-shell">
 <div class="page-backdrop" data-renderer="still" aria-hidden="true">
   <div class="digital-still"></div>
   <canvas class="digital-field"></canvas>
@@ -610,17 +610,34 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
   </div>
   <div class="hero-visual" aria-label="LungSight 产品预览">
     <div class="orbit orbit-a" aria-hidden="true"></div><div class="orbit orbit-b" aria-hidden="true"></div>
-    <div class="scan-card product-viewer" data-view="light">
+    <div class="scan-card product-viewer" data-view="lung">
       <div class="viewer-head">
         <div class="viewer-tabs" role="tablist" aria-label="产品预览视图" hidden>
-          <button type="button" role="tab" id="tab-preview-light" aria-controls="preview-light" aria-selected="true" tabindex="0">数字光影</button>
+          <button type="button" role="tab" id="tab-preview-lung" aria-controls="preview-lung" aria-selected="true" tabindex="0">肺部模型</button>
+          <button type="button" role="tab" id="tab-preview-light" aria-controls="preview-light" aria-selected="false" tabindex="-1">数字光影</button>
           <button type="button" role="tab" id="tab-preview-ct" aria-controls="preview-ct" aria-selected="false" tabindex="-1">CT 示例</button>
           <button type="button" role="tab" id="tab-preview-workbench" aria-controls="preview-workbench" aria-selected="false" tabindex="-1">软件界面</button>
         </div>
         <noscript><a href="#demo">CT 示例</a> · <a href="./public/release/beta3-workbench.jpg">软件界面</a></noscript>
         <div class="scan-tools"><span>AXIAL · LUNG</span><button class="scan-replay" type="button" aria-label="重播影像动效" title="重播影像动效" hidden>↻</button></div>
       </div>
-      <div id="preview-light" role="tabpanel" tabindex="0" aria-labelledby="tab-preview-light">
+      <div id="preview-lung" role="tabpanel" tabindex="0" aria-labelledby="tab-preview-lung">
+        <figure class="hero-anatomy">
+          <div class="hero-lung-stage">
+            <img src="./public/anatomy/hero-lung.webp" width="720" height="720" fetchpriority="high" alt="双肺前视模型，可见肺叶、气管和向两肺分支的支气管树">
+            <canvas class="hero-lung-canvas" tabindex="-1" role="img" aria-hidden="true" aria-label="肺部三维模型。拖动或按方向键旋转，按 Home 键回到前视。"></canvas>
+          </div>
+          <figcaption>
+            <div class="hero-lung-credit"><strong>肺叶与支气管 <small class="hero-lung-hint">· 前视图</small></strong><a href="./public/anatomy/ATTRIBUTION.txt">HuBMAP 人体参考图谱</a></div>
+            <div class="hero-lung-actions">
+              <button type="button" class="hero-lung-enable" hidden>开启三维旋转</button>
+              <button type="button" class="hero-lung-reset" hidden>回到前视</button>
+              <a href="#lung-explorer">进入解剖图谱 <span aria-hidden="true">↗</span></a>
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+      <div id="preview-light" role="tabpanel" tabindex="0" aria-labelledby="tab-preview-light" hidden>
         <button class="light-playback" type="button" hidden>暂停背景光影</button>
       </div>
       <div id="preview-ct" role="tabpanel" tabindex="0" aria-labelledby="tab-preview-ct" hidden>
@@ -827,5 +844,7 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
 <script src="./product-experience.js?v=1"></script>
 <script src="./digital-background.js?v=1"></script>
 <script src="./light-motion.js?v=3"></script>
-<script src="./lung-model.js?v=4"></script>
+<script src="./lung-geometry.js?v=1"></script>
+<script src="./lung-model.js?v=5"></script>
+<script src="./hero-lung.js?v=1"></script>
 <script src="./pathology.js?v=2"></script></body></html>
