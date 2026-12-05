@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LungSight 肺影智析</title><link rel="icon" href="./public/lungsight-emblem.png" type="image/png"><meta name="theme-color" content="#0b151c"><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LungSight 肺影智析</title><link rel="icon" href="./public/lungsight-emblem.png" type="image/png"><meta name="theme-color" content="#0b191e"><style>
 
 :root { --ink:#eef7f8; --muted:#8da5aa; --cyan:#4ee9d6; --blue:#5a8cff; --bg:#05090d; }
 * { box-sizing:border-box; }
@@ -559,13 +559,13 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
 
 
 #latest-release,#app-download { scroll-margin-top:110px; }
-</style><link rel="stylesheet" href="./motion.css?v=20261201b"><link rel="stylesheet" href="./enterprise-sections.css?v=2"><link rel="stylesheet" href="./enterprise.css?v=4"><link rel="stylesheet" href="./console-type.css?v=1">
-<link rel="stylesheet" href="./experience.css?v=2">
-<link rel="stylesheet" href="./atlas.css?v=1">
-<link rel="stylesheet" href="./pathology.css?v=1">
-<link rel="stylesheet" href="./workflow-experience.css?v=1">
+</style><link rel="stylesheet" href="./motion.css?v=20261205"><link rel="stylesheet" href="./enterprise-sections.css?v=3"><link rel="stylesheet" href="./enterprise.css?v=5"><link rel="stylesheet" href="./console-type.css?v=1">
+<link rel="stylesheet" href="./experience.css?v=3">
+<link rel="stylesheet" href="./atlas.css?v=2">
+<link rel="stylesheet" href="./pathology.css?v=2">
+<link rel="stylesheet" href="./workflow-experience.css?v=2">
 <link rel="stylesheet" href="./graph-experience.css?v=1">
-<link rel="stylesheet" href="./product-experience.css?v=1"></head><body><link rel="preload" as="image" href="./public/ct-hero.png"/><main class="site-shell"><canvas class="interactive-background" aria-hidden="true"></canvas><div class="page-progress" style="width:0%" aria-hidden="true"></div><div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div><div class="grid-field" aria-hidden="true"></div><nav class="nav-wrap" aria-label="主导航">
+<link rel="stylesheet" href="./product-experience.css?v=2"></head><body><link rel="preload" as="image" href="./public/ct-hero.png"/><main class="site-shell"><canvas class="interactive-background" aria-hidden="true"></canvas><div class="page-progress" style="width:0%" aria-hidden="true"></div><div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div><div class="grid-field" aria-hidden="true"></div><nav class="nav-wrap" aria-label="主导航">
   <div class="masthead-inner">
     <a class="brand" href="#top" aria-label="LungSight 首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">LungSight</span><b>肺影智析</b></a>
     <div class="nav-links"><a href="#top">产品概览</a>
@@ -630,42 +630,51 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
 </section>
 <section class="section lung-guide" id="lung-guide" aria-labelledby="lung-guide-title">
   <header class="guide-heading reveal">
-    <div><div class="section-kicker">LUNG HEALTH</div><h2 id="lung-guide-title">肺部结构与常见病变</h2></div>
+    <div><div class="section-kicker" lang="en">LUNG ATLAS</div><h2 id="lung-guide-title">肺部结构与常见病变</h2></div>
     <p>沿气管追踪左右支气管的分支，或点选模型上的标记，观察从支气管管壁到肺泡的病理变化。</p>
   </header>
   <div class="lung-atlas" id="lung-explorer">
     <figure class="lung-figure">
       <div class="atlas-toolbar" role="group" aria-label="解剖模型设置">
-        <label class="atlas-filter" data-layer-picker hidden>解剖图层
-          <select data-lung-layer><option value="combined" selected>肺叶与支气管</option><option value="airway">仅看支气管树</option><option value="surface">仅看肺叶</option></select>
-        </label>
-        <label class="lobe-picker" data-lung-picker hidden>辨认肺叶
-          <select data-lung-lobe>
+        <fieldset class="atlas-layers" data-layer-picker hidden>
+          <legend>解剖图层</legend>
+          <label><input type="radio" name="lung-layer" value="combined" checked><span>联合视图</span></label>
+          <label><input type="radio" name="lung-layer" value="airway"><span>支气管树</span></label>
+          <label><input type="radio" name="lung-layer" value="surface"><span>肺叶</span></label>
+        </fieldset>
+        <label class="lobe-picker" data-lung-picker hidden><span>辨认肺叶</span>
+          <select data-lung-lobe aria-label="辨认肺叶">
             <option value="all">全部肺叶</option>
             <option value="right-upper">右肺上叶</option><option value="right-middle">右肺中叶</option><option value="right-lower">右肺下叶</option>
             <option value="left-upper">左肺上叶</option><option value="left-lower">左肺下叶</option>
           </select>
         </label>
       </div>
-      <div class="lung-stage" data-lung-stage>
+      <div class="lung-stage" data-lung-stage data-view="anterior">
         <img class="lung-poster" src="./public/anatomy/lungs-combined.webp" width="900" height="720" loading="lazy" alt="双肺、气管和支气管树的解剖前视图，人体右肺位于画面左侧">
-        <canvas data-lung-canvas hidden tabindex="0" aria-label="肺叶和支气管三维模型，可用方向键旋转"></canvas>
+        <canvas data-lung-canvas hidden tabindex="0" aria-label="肺叶和支气管三维模型，可用方向键旋转" aria-describedby="atlas-angle" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"></canvas>
+        <span class="atlas-orientation" id="atlas-angle" data-lung-angle>前视</span>
+        <span class="atlas-side atlas-side-right" aria-hidden="true"><b>R</b>人体右</span>
+        <span class="atlas-side atlas-side-left" aria-hidden="true"><b>L</b>人体左</span>
         <div class="atlas-pins" role="group" aria-label="病变示例位置">
           <button type="button" hidden data-lung-marker="adenocarcinoma" aria-label="查看肺腺癌示例位置" aria-controls="guide-pathology" aria-pressed="false"><b aria-hidden="true">A</b><span aria-hidden="true">肺腺癌</span></button>
           <button type="button" hidden data-lung-marker="squamous" aria-label="查看肺鳞状细胞癌示例位置" aria-controls="guide-pathology" aria-pressed="false"><b aria-hidden="true">B</b><span aria-hidden="true">肺鳞状细胞癌</span></button>
           <button type="button" hidden data-lung-marker="emphysema" aria-label="查看肺气肿示例位置" aria-controls="guide-pathology" aria-pressed="false"><b aria-hidden="true">C</b><span aria-hidden="true">肺气肿</span></button>
           <button type="button" hidden data-lung-marker="bronchiectasis" aria-label="查看支气管扩张症示例位置" aria-controls="guide-pathology" aria-pressed="false"><b aria-hidden="true">D</b><span aria-hidden="true">支气管扩张症</span></button>
         </div>
-        <span class="model-status" data-lung-status role="status"></span>
       </div>
       <div class="atlas-actionbar">
-        <button type="button" class="model-start" data-lung-start hidden>查看三维模型</button>
-        <div class="model-controls" data-lung-controls hidden aria-label="模型视角">
-          <button type="button" data-lung-turn="left" aria-label="向左旋转">↶</button>
-          <button type="button" data-lung-turn="reset">重置视角</button>
-          <button type="button" data-lung-turn="right" aria-label="向右旋转">↷</button>
+        <span class="model-status" data-lung-status role="status"></span>
+        <button type="button" class="model-start" data-lung-start hidden>开启三维旋转 <span aria-hidden="true">↗</span></button>
+        <div class="model-controls" data-lung-controls hidden role="group" aria-label="模型视角">
+          <button type="button" data-lung-turn="left" aria-label="向左旋转" title="向左旋转"></button>
+          <button type="button" data-lung-turn="right" aria-label="向右旋转" title="向右旋转"></button>
+          <button type="button" data-lung-turn="up" aria-label="向上旋转" title="向上旋转"></button>
+          <button type="button" data-lung-turn="down" aria-label="向下旋转" title="向下旋转"></button>
+          <button type="button" data-lung-turn="reset">回到前视</button>
         </div>
       </div>
+      <p class="atlas-empty" data-lung-empty role="status" hidden>该肺叶未设置病变示例标记。可切换肺叶，或从病变列表选择。</p>
       <div class="atlas-observation" data-lung-readout aria-live="polite" aria-atomic="true" hidden>
         <strong data-lung-readout-name></strong><span data-lung-readout-text></span>
       </div>
@@ -688,8 +697,11 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
           <button type="button" data-lung-choice="bronchiectasis" data-observation="这里标出一支远端支气管。管壁受损后，管腔可持续扩张，黏液容易在其中积聚。" aria-pressed="false"><b aria-hidden="true">D</b><span>支气管扩张症<small>气道壁受损，管腔持续扩张</small></span></button>
         </div>
         <p class="atlas-jump"><a data-lung-jump href="#pathology-atlas">
-          <img data-lung-thumbnail hidden src="./public/anatomy/pathology-adenocarcinoma.webp" loading="lazy" alt="" width="120" height="53">
-          <span><small>正常结构与病变对照</small><span data-lung-jump-title>细看病理变化</span></span>
+          <span class="atlas-comparison" aria-hidden="true" hidden>
+            <img data-lung-thumbnail src="./public/anatomy/pathology-adenocarcinoma.webp" loading="lazy" alt="" width="800" height="350">
+            <span class="atlas-plate-labels"><span></span><span></span></span>
+          </span>
+          <span class="atlas-jump-caption"><span><small data-lung-plate-view>正常结构与病变对照</small><span data-lung-jump-title>细看病理变化</span></span></span>
         </a></p>
       </article>
       <article id="guide-anatomy" class="guide-page"><h3>空气如何抵达肺泡？</h3>
@@ -795,5 +807,5 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
 <div class="app-release-gateway reveal is-visible" id="app-download"><div class="app-release-brand"><span class="brand-mark" role="img" aria-label="QIONS MED 医学智能品牌标识"></span><div><small>DESKTOP APPLICATION</small><h3>LungSight 桌面端</h3><p>新版影像工作台 · 后台任务恢复 · 三种外观与草稿保护</p></div></div><div class="release-progress" aria-label="应用发布状态"><span class="done"><i>✓</i><b>网页原型</b><small>已完成</small></span><em>→</em><span class="done"><i>✓</i><b>模型服务</b><small>已集成</small></span><em>→</em><span class="done"><i>✓</i><b>工程流程验收</b><small>已通过</small></span><em>→</em><span class="active"><i>4</i><b>安装包发布</b><small>公共测试</small></span></div><div class="release-action release-action-ready"><span><i></i> RELEASE STATUS</span><strong>公共测试版</strong><a class="download-button" href="https://github.com/wxy11117/LungSight/releases/download/v0.1.0-beta.3/LungSight-Setup-0.1.0-beta.3-win-x64.exe" rel="noreferrer" aria-label="下载 LungSight 0.1.0 beta 3 Windows 64位安装包"><i>⇩</i><span>下载 Windows 安装包</span></a><small>v0.1.0-beta.3 · Windows 10/11 x64 · 约 668 MB<br/><a href="https://github.com/wxy11117/LungSight/releases/download/v0.1.0-beta.3/SHA256SUMS.txt" rel="noreferrer">下载 SHA256 校验文件 ↗</a></small></div></div><div class="responsibility-sources reveal is-visible"><span>设计参考</span><a href="https://www.who.int/publications/i/item/9789240029200" target="_blank" rel="noreferrer">WHO《人工智能促进健康的伦理与治理》↗</a><a href="https://xzfg.moj.gov.cn/mobile/law/detail?LawID=1739" target="_blank" rel="noreferrer">《医疗器械监督管理条例》↗</a><p>以上信息用于说明设计原则，不构成法律或合规意见；实际应用应根据部署地区、预期用途和最新规则进行专业评估。</p></div></section><footer class="creator-footer" id="creator"><div class="creator-footer-main"><div class="creator-brand"><span class="creator-caption"><i></i> CREATOR BRAND</span><div class="creator-lockup"><span class="brand-mark" aria-hidden="true"></span><div><b>QIONS MED</b><span>Medical Intelligence</span></div></div><p>以探索驱动技术创新，为 LungSight 肺影智析提供产品设计与软件创作支持。</p></div><nav class="footer-links" aria-label="页脚快速链接"><span>快速链接</span><a href="#technology">核心技术 <i>↗</i></a><a href="#workflow">工作流程 <i>↗</i></a><a href="#tech-graph">技术生态 <i>↗</i></a><a href="#responsibility">责任边界 <i>↗</i></a></nav><div class="creator-contact"><span>联系创作者</span><a href="https://wpa.qq.com/msgrd?v=3&amp;uin=2934935729&amp;site=qq&amp;menu=yes" target="_blank" rel="noreferrer"><i>QQ</i><b>2934935729</b><em>↗</em></a><a href="mailto:2934935729@qq.com"><i>@</i><b>2934935729@qq.com</b><em>↗</em></a><small>欢迎就项目合作、产品体验与技术交流取得联系</small></div></div><div class="footer-bottom"><div class="footer-brand"><span class="brand-mark" role="img" aria-label="QIONS MED 医学智能品牌标识"></span><div><b>LungSight 肺影智析</b><small>AI-ASSISTED LUNG CT ANALYSIS</small></div></div><p>以算法为起点，让优质影像分析能力更可及。</p><div><span>科研原型 · 非医疗器械</span><span>© 2026 QIONS · LungSight Team</span></div></div></footer></main><script src="./particle-scene.js?v=20261202"></script><script src="./motion.js?v=20261202"></script><script src="./client.js?v=20261119"></script><script src="./enterprise.js?v=2"></script>
 <script src="./graph-experience.js?v=1"></script>
 <script src="./product-experience.js?v=1"></script>
-<script src="./lung-model.js?v=2"></script>
-<script src="./pathology.js?v=1"></script></body></html>
+<script src="./lung-model.js?v=3"></script>
+<script src="./pathology.js?v=2"></script></body></html>

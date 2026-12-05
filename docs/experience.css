@@ -7,7 +7,7 @@
   border-color: #52646b;
   box-shadow: 0 24px 68px -27px #000b, 0 2px 0 #041014, inset 0 1px #ffffff12;
 }
-.hero .viewer-head { background: linear-gradient(110deg, #21343b, #182830 70%); }
+.hero .viewer-head { background: linear-gradient(110deg, var(--raised), var(--surface) 80%); }
 .hero .viewer-tabs {
   position: relative; isolation: isolate; align-self: center;
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 0;
@@ -20,7 +20,7 @@
   border-radius: 4px;
 }
 .product-viewer[data-view="workbench"] .viewer-tabs::before { transform: translateX(100%); }
-.hero .viewer-tabs button { min-height: 32px; padding: 0 13px; border: 0; border-radius: 4px; }
+.hero .viewer-tabs button { min-height: 44px; padding: 0 13px; border: 0; border-radius: 4px; }
 .hero .viewer-tabs button[aria-selected="true"] { color: #effdf7; }
 .hero .hero-actions a::after, .guide-source a::after {
   content: ""; display: inline-block; width: .43em; height: .43em;
@@ -28,8 +28,8 @@
   border-width: 1.4px 1.4px 0 0; transform: rotate(45deg);
 }
 .hero .hero-evidence {
-  padding-inline: clamp(14px, 2.6vw, 38px); border: 1px solid #304149; border-radius: 12px;
-  background: linear-gradient(100deg, #14252a, #0e1b21 84%);
+  padding-inline: clamp(14px, 2.6vw, 38px); border: 1px solid var(--line); border-radius: 12px;
+  background: linear-gradient(100deg, var(--raised), var(--surface) 84%);
 }
 .metric-note a { text-underline-offset: .21em; }
 .metric-note a:hover { text-decoration: underline; }
@@ -44,14 +44,14 @@
 /* Lung anatomy viewer and reading pane */
 .site-shell > .lung-guide { padding-block: clamp(44px, 5vw, 82px); }
 .guide-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
-.guide-heading h2 { margin: 14px 0 0; color: #edf6f3; font-size: clamp(2rem, 4vw, 3.9rem); line-height: 1.18; font-weight: 600; letter-spacing: -.025em; }
-.guide-heading p { max-width: 27em; margin: 0 0 3px; color: #b9c8cb; font-size: var(--reading-size); line-height: 1.85; }
+.guide-heading h2 { margin: 14px 0 0; color: var(--platinum); font-size: var(--section-title); line-height: 1.23; font-weight: 605; letter-spacing: -.035em; text-wrap: balance; }
+.guide-heading p { max-width: 27em; margin: 0 0 3px; color: var(--copy); font-size: var(--reading-size); line-height: 1.85; }
 .lung-atlas {
-  display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
+  display: grid; grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
   margin-top: clamp(26px, 3vw, 44px); overflow: hidden; border-radius: 18px;
-  border: 1px solid #405459; background: #122229; box-shadow: 0 18px 40px -32px #000;
+  border: 1px solid var(--line); background: var(--surface); box-shadow: var(--section-shadow);
 }
-.lung-figure { display: flex; flex-direction: column; min-width: 0; margin: 0; background: #0c1d22; }
+.lung-figure { display: flex; flex-direction: column; min-width: 0; margin: 0; background: var(--surface); }
 .lung-stage { position: relative; isolation: isolate; min-height: 300px; flex: 1; aspect-ratio: 5 / 4; overflow: hidden; background: #0b1c22; }
 .lung-stage .lung-poster, .lung-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lung-stage .lung-poster { object-fit: contain; }
@@ -59,33 +59,6 @@
 .lung-stage canvas:active { cursor: grabbing; }
 .lung-stage canvas:focus-visible { outline: 2px solid #93e8d3; outline-offset: -4px; }
 .lung-stage [hidden], .lung-stage[data-ready="true"] .lung-poster { display: none; }
-.model-start, .model-controls {
-  position: absolute; z-index: 2; bottom: 18px; left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; border: 1px solid #536e70; border-radius: 8px;
-  background: #102a2df2; color: #e1f6ef; box-shadow: 0 3px 16px #0003;
-}
-.model-start, .model-controls button { min-height: 42px; padding: 0 16px; font: 550 .85rem var(--font-ui); white-space: nowrap; }
-.model-start { cursor: pointer; }
-.model-start:hover, .model-controls button:hover { background: #203f43; color: white; }
-.model-controls { padding: 2px; }
-.model-controls button { color: inherit; background: transparent; cursor: pointer; border: 0; border-radius: 5px; }
-.model-controls button:not([data-lung-turn="reset"]) { font-size: 1.12rem; }
-.lobe-picker {
-  position: absolute; z-index: 2; right: 12px; top: 10px; display: flex; align-items: center;
-  gap: 7px; padding: 0 7px 0 10px; border: 1px solid #496166; border-radius: 6px;
-  background: #10252bf2; color: #b8d0d0; font-size: .76rem; color-scheme: dark;
-}
-.lobe-picker select {
-  min-height: 36px; max-width: 9em; background: #10252b; color: #e4f4ee;
-  border: 0; font: 550 .82rem var(--font-ui); cursor: pointer;
-}
-.lobe-picker:focus-within { outline: 2px solid #92e5d2; outline-offset: 2px; }
-.lung-stage[data-ready="true"] .model-status { max-width: calc(100% - 192px); }
-.model-status:not(:empty) {
-  position: absolute; z-index: 1; top: 10px; left: 12px; right: 12px; width: fit-content;
-  max-width: calc(100% - 24px); padding: 5px 9px; background: #10252bef; border-radius: 5px;
-  color: #c4d8d6; font-size: .76rem; line-height: 1.5;
-}
 .lung-figure figcaption {
   display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px;
   padding: 12px 19px; color: #adc6c7; background: #102027; border-top: 1px solid #31454a; font-size: .77rem;
@@ -116,8 +89,7 @@
 
 /* Keep population statistics on the same canvas as the lung atlas. */
 .site-shell > #challenge {
-  --panel: #102129; --rule: #344a50; --copy: #bed0d1; --mint: #8edbc9;
-  --chart-ink: #edf6f3; --chart-caption: #a9c0c1;
+  --chart-ink: var(--platinum); --chart-caption: var(--muted-ink);
   color: var(--chart-ink);
 }
 #challenge::before, #challenge .challenge-card::after, #challenge .burden-summary::after { content: none; }
@@ -211,7 +183,6 @@
   .lung-stage { aspect-ratio: 1.4; }
   .lung-reading { padding: 12px 17px 20px; }
   .lung-figure figcaption { padding: 10px 13px; }
-  .lung-stage[data-ready="true"] .model-status { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; }
   #challenge .challenge-card { padding: 18px 0; }
   #challenge .challenge-card + .challenge-card { border-left: 0; border-top: 1px solid var(--rule); }
   .model-opening { grid-template-columns: 1fr; }

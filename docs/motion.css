@@ -10,11 +10,11 @@
 
 html[data-motion="full"] .site-shell [data-reveal="pending"] {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(10px);
 }
 
 html[data-motion="full"] .site-shell [data-reveal] {
-  transition: opacity .65s var(--motion-ease), transform .65s var(--motion-ease);
+  transition: opacity .38s var(--motion-ease), transform .38s var(--motion-ease);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -48,29 +48,17 @@ html[data-motion="full"] .hero-visual .scan-card {
 }
 
 .site-shell :is(.primary-button, .download-button, .nav-cta) {
-  transition: translate .22s var(--motion-ease), box-shadow .22s ease, filter .22s ease;
+  transition: translate .16s var(--motion-ease), background-color .16s ease-out, border-color .16s ease-out;
 }
 
 .site-shell :is(a, button, summary):focus-visible {
-  outline: 2px solid #92fff0;
+  outline: 2px solid var(--jade);
   outline-offset: 5px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   html[data-motion="full"] .site-shell :is(.primary-button, .download-button, .nav-cta):hover {
-    translate: 0 -2px;
-    box-shadow: 0 10px 30px rgba(78, 233, 214, .18);
-    filter: brightness(1.07);
-  }
-
-  html[data-motion="full"] .site-shell :is(.challenge-card, .bento-card, .impact-card, .release-feature-grid article) {
-    transition: translate .32s var(--motion-ease), border-color .32s ease, box-shadow .32s ease, opacity .65s var(--motion-ease), transform .65s var(--motion-ease);
-  }
-
-  html[data-motion="full"] .site-shell :is(.challenge-card, .bento-card, .impact-card, .release-feature-grid article):hover {
-    translate: 0 -4px;
-    border-color: rgba(102, 231, 216, .3);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, .2), inset 0 1px rgba(126, 255, 232, .06);
+    translate: 0 -1px;
   }
 
   html[data-motion="full"] .hero-visual:hover .scan-card {

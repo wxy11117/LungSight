@@ -1,12 +1,12 @@
 /* Example workstation */
 #demo .demo-app {
   min-height: 0;
-  border: 1px solid #34474e;
+  border: 1px solid var(--line);
   background: #080e12;
 }
 #demo .case-sidebar, #demo .result-panel {
   gap: 5px;
-  background: linear-gradient(160deg, #14232a, #0d181f 66%);
+  background: linear-gradient(160deg, var(--raised), var(--surface) 66%);
 }
 #demo .app-brand { align-items: center; padding: 0 2px 16px; }
 #demo .app-brand .brand-mark { flex-shrink: 0; width: 38px; height: 41px; }
@@ -16,14 +16,14 @@
   gap: 7px;
   min-height: 48px;
   border-radius: 7px;
-  color: #c5d2d4;
+  color: var(--body-ink);
 }
 #demo .case-button > span { color: #8babae; font-variant-numeric: tabular-nums; }
 #demo .case-button.active {
   border-color: #45665f;
-  background: linear-gradient(100deg, #22443e, #182e2e);
-  color: #effaf6;
-  box-shadow: inset 3px 0 #93e6cf;
+  background: linear-gradient(100deg, var(--active-surface), var(--raised));
+  color: var(--platinum);
+  box-shadow: inset 3px 0 var(--jade);
 }
 #demo .case-button.active > span, #demo .case-button.active > i { color: var(--jade); }
 #demo .upload-button { border-style: solid; color: #bce6dc; }

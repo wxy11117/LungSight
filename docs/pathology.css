@@ -8,25 +8,25 @@
   align-items: end; gap: 18px 36px; margin-bottom: clamp(16px, 2vw, 28px);
 }
 .pathology-intro h3 {
-  margin: 0; color: #e5f3ef; font-size: clamp(1.45rem, 2.4vw, 2.2rem);
+  margin: 0; color: var(--platinum); font-size: clamp(1.5rem, 2.4vw, 2.2rem);
   font-weight: 570; line-height: 1.3; letter-spacing: -.01em;
 }
 .pathology-intro p {
   justify-self: end; max-width: 36em; margin: 0;
-  color: #b1c4c7; font-size: 1rem; line-height: 1.75;
+  color: var(--body-ink); font-size: var(--reading-size); line-height: 1.8;
 }
 .pathology-tabs {
   display: flex; align-items: stretch; flex-wrap: wrap; gap: 4px 20px;
-  border-block: 1px solid #354a4e;
+  border-block: 1px solid var(--line);
 }
 .pathology-tabs button {
   position: relative; min-height: 50px; padding: 5px 2px;
   color: #b9cccd; border: 0; background: none; cursor: pointer;
   font: 550 .96rem/1.45 var(--font-ui);
 }
-.pathology-tabs button[aria-selected="true"] { color: #a2e7d4; }
+.pathology-tabs button[aria-selected="true"] { color: var(--jade); }
 .pathology-tabs button[aria-selected="true"]::after {
-  content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: #8bdcc8;
+  content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--jade);
 }
 .pathology-tabs button:hover { color: #eef7f3; }
 .pathology-atlas :is(a, button, [role="tabpanel"]):focus-visible {
@@ -40,8 +40,8 @@
 .pathology-detail + .pathology-detail { margin-top: 14px; }
 .pathology-tabs:not([hidden]) ~ .pathology-detail { margin-top: 0; }
 .pathology-plate {
-  min-width: 0; margin: 0; overflow: hidden; border: 1px solid #365153;
-  border-radius: 12px; color: #c1d3d2; background: #0e2227;
+  min-width: 0; margin: 0; overflow: hidden; border: 1px solid var(--line);
+  border-radius: 12px; color: var(--body-ink); background: var(--surface);
 }
 .pathology-view-label {
   padding: 13px 16px; color: #b8cdca; border-bottom: 1px solid #294147;
@@ -60,7 +60,7 @@
   margin: 5px 0 10px; color: #f2f6f3; font-size: clamp(1.35rem, 2vw, 1.9rem);
   line-height: 1.35; font-weight: 610;
 }
-.pathology-story p { margin: 9px 0 0; color: #c4d3d4; font-size: 1rem; line-height: 1.8; }
+.pathology-story p { margin: 9px 0 0; color: var(--body-ink); font-size: var(--reading-size); line-height: 1.8; }
 .pathology-story p strong { color: #b6e0d4; font-size: .88rem; margin-right: .6em; white-space: nowrap; }
 .pathology-sources {
   display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 14px; border-top: 1px solid #30474c;

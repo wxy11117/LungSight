@@ -1,16 +1,16 @@
 /* Shared rails, type and surfaces for the content below the hero. */
 .site-shell > :is(.section, .creator-footer) {
-  --panel: #0c171e;
-  --inset-panel: #101e26;
-  --rule: rgba(174, 204, 208, .2);
-  --copy: #adbec3;
-  --mint: #73e6d2;
+  --panel: var(--surface);
+  --inset-panel: var(--raised);
+  --rule: var(--line);
+  --copy: var(--body-ink);
+  --mint: var(--jade);
   width: min(1280px, calc(100% - clamp(40px, 8vw, 128px)));
   margin-inline: auto;
 }
 
 .site-shell > .section {
-  --reading-size: clamp(.9375rem, .89rem + .15vw, 1rem);
+  --reading-size: clamp(1rem, .96rem + .14vw, 1.075rem);
   --caption-size: .8125rem;
   padding: clamp(62px, 6.4vw, 96px) 0;
   border-top: 1px solid var(--rule);
@@ -40,13 +40,14 @@
 }
 
 .section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) h2 {
-  color: #f2f7f6;
-  font: 600 clamp(2.25rem, 4.2vw, 4rem)/1.22 var(--font-ui);
-  letter-spacing: -.025em;
+  color: var(--platinum);
+  font: 605 var(--section-title)/1.23 var(--font-ui);
+  letter-spacing: -.035em;
+  text-wrap: balance;
 }
 
 .section :is(.section-heading, .workflow-heading, .ecosystem-heading, .tech-graph-heading, .responsibility-heading) h2 em {
-  color: #a5c4bf;
+  color: var(--jade);
   background: none;
   font-style: normal;
   font-weight: inherit;
@@ -67,7 +68,7 @@
   border: 1px solid var(--rule);
   border-radius: 18px;
   background: var(--panel);
-  box-shadow: inset 0 1px rgba(255, 255, 255, .035), 0 18px 48px rgba(0, 0, 0, .16);
+  box-shadow: var(--section-shadow);
 }
 
 .section :is(.burden-dashboard, .pipeline, .workflow-console, .ecosystem-grid, .tech-graph-shell, .demo-app, .responsibility-cards) {

@@ -1,10 +1,10 @@
 /* Shared surfaces of the workflow picker and the simulated management console. */
 #workflow {
-  --console-line: #2d4249;
-  --console-rule: #283a41;
-  --console-accent: #8be8d3;
-  --console-active: #1a3938;
-  --console-card: #102027;
+  --console-line: var(--line);
+  --console-rule: var(--fine-line);
+  --console-accent: var(--jade);
+  --console-active: var(--active-surface);
+  --console-card: var(--surface);
 }
 
 #workflow .workflow-console {

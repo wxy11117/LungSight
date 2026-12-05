@@ -8,11 +8,13 @@
   const figure = stage.closest('.lung-figure');
   const start = figure.querySelector('[data-lung-start]');
   const controls = figure.querySelector('[data-lung-controls]');
-  const status = stage.querySelector('[data-lung-status]');
+  const status = figure.querySelector('[data-lung-status]');
+  const angleLabel = stage.querySelector('[data-lung-angle]');
+  const emptyNotice = figure.querySelector('[data-lung-empty]');
   const picker = document.querySelector('[data-lung-picker]');
   const lobeSelect = picker?.querySelector('[data-lung-lobe]');
-  const layerSelect = document.querySelector('[data-lung-layer]');
-  const layerPicker = document.querySelector('[data-layer-picker]');
+  const layerPicker = figure.querySelector('[data-layer-picker]');
+  const layerInputs = [...layerPicker.elements];
   const poster = stage.querySelector('.lung-poster');
   const markers = Array.from(stage.querySelectorAll('[data-lung-marker]'));
   const assets = './public/anatomy/';
@@ -21,6 +23,7 @@
     surface: ['lungs-anterior.webp?v=2', '双肺五叶的前视图，人体右肺在画面左侧'],
     airway: ['lungs-airway.webp', '气管及左右支气管树的前视图，人体右侧在画面左侧']
   };
+  const viewNames = { anterior: '前视', posterior: '后视', lateral: '侧视', oblique: '斜视', superior: '俯视', inferior: '仰视' };
   // Anterior teaching landmarks in metres, in the same coordinates as the GLBs.
   // These are example anatomical locations, not lesion segmentations.
   const landmarks = {
@@ -34,11 +37,14 @@
   const framing = 0.84;
   let layer = 'combined';
   const step = Math.PI / 12;
+  const turns = { left: [-step, 0], right: [step, 0], up: [0, -step], down: [0, step] };
   let yaw = 0;
   let pitch = 0;
   let pointer = null;
   let renderer = null;
   let frame = 0;
+  let cameraMove = null;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let loadId = 0;
   let cachedModel = null;
 
@@ -173,6 +179,13 @@
     const { width, height } = stage.getBoundingClientRect();
     if (!width || !height) return;
     const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+    const view = cp < .18 ? (sp > 0 ? 'superior' : 'inferior') :
+      cy * cp > .985 ? 'anterior' : cy * cp < -.985 ? 'posterior' :
+      Math.abs(sy) * cp > .985 ? 'lateral' : 'oblique';
+    if (stage.dataset.view !== view) {
+      stage.dataset.view = view;
+      angleLabel.textContent = viewNames[view];
+    }
     const span = framing * Math.min(width * 0.8, height) / (2 * radius);
     const eyeZ = radius / 0.12;
     const eye = [-sy * cp * eyeZ, centerY + sp * eyeZ, cy * cp * eyeZ];
@@ -204,14 +217,28 @@
     if (!Object.hasOwn(views, value)) return;
     layer = value;
     stage.dataset.layer = layer;
-    if (layerSelect) layerSelect.value = layer;
+    for (const input of layerInputs) input.checked = input.value === layer;
     if (poster) {
       const [file, alt] = views[layer];
       if (!poster.src.endsWith('/' + file)) poster.src = assets + file;
       poster.alt = alt;
     }
+    const title = layerInputs.find(input => input.checked).labels[0].textContent.trim();
+    canvas.setAttribute('aria-label', title + '三维模型，可用方向键旋转，Home 键回到前视');
     if (picker) picker.hidden = !renderer || layer === 'airway';
     repaint();
+  }
+
+  function matchTopicToFilter() {
+    const lobe = renderer && layer !== 'airway' ? lobeSelect.value : 'all';
+    const available = markers.filter(button => {
+      const point = landmarks[button.dataset.lungMarker];
+      return (layer === 'combined' || point.kind === layer) && (lobe === 'all' || point.lobe === lobe);
+    });
+    emptyNotice.hidden = available.length > 0;
+    if (available.length && !available.some(button => button.getAttribute('aria-pressed') === 'true')) {
+      document.dispatchEvent(new CustomEvent('lung-filter-topic', { detail: { id: available[0].dataset.lungMarker } }));
+    }
   }
 
   function makeRenderer(gl, model) {
@@ -319,10 +346,19 @@
 
   function repaint() {
     if (frame) return;
-    frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(now => {
       frame = 0;
+      if (cameraMove) {
+        const move = cameraMove;
+        const progress = motionAllowed() ? Math.min(1, (now - move.start) / 200) : 1;
+        const ease = 1 - (1 - Math.max(0, progress)) ** 3;
+        yaw = move.from + ease * (move.to - move.from);
+        pitch = move.tilt + ease * (move.endTilt - move.tilt);
+        if (progress >= 1) cameraMove = null;
+      }
       renderer?.draw();
       placeMarkers();
+      if (cameraMove) repaint();
     });
   }
 
@@ -330,6 +366,7 @@
     loadId++;
     renderer?.dispose();
     renderer = null;
+    cameraMove = null;
     pointer = null;
     delete stage.dataset.ready;
     stage.removeAttribute('aria-busy');
@@ -340,6 +377,7 @@
     start.hidden = false;
     start.disabled = false;
     status.textContent = message;
+    matchTopicToFilter();
     repaint();
   }
 
@@ -380,7 +418,8 @@
         picker.hidden = layer === 'airway';
       }
       stage.removeAttribute('aria-busy');
-      status.textContent = '拖动模型或使用方向键旋转。';
+      status.textContent = '拖动或用方向键旋转';
+      matchTopicToFilter();
       renderer.draw();
       placeMarkers();
       canvas.focus({ preventScroll: true });
@@ -392,36 +431,62 @@
   }
 
   function turn(horizontal, vertical) {
+    cameraMove = null;
     yaw = (yaw + horizontal) % (2 * Math.PI);
     pitch = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch + vertical));
     repaint();
   }
-  function reset() {
-    yaw = pitch = 0;
+  function motionAllowed() {
+    return document.documentElement.dataset.motion === 'full' && !reducedMotion.matches;
+  }
+  function rotateTo(targetYaw, targetPitch) {
+    // Cross the ±180° seam by the shorter path when returning to the front.
+    const difference = Math.atan2(Math.sin(targetYaw - yaw), Math.cos(targetYaw - yaw));
+    cameraMove = null;
+    if (renderer && motionAllowed() && (Math.abs(difference) + Math.abs(targetPitch - pitch) > .001)) {
+      cameraMove = { from: yaw, to: yaw + difference, tilt: pitch, endTilt: targetPitch, start: performance.now() };
+    } else {
+      yaw = targetYaw;
+      pitch = targetPitch;
+    }
     repaint();
   }
   start.hidden = false;
-  if (layerPicker) layerPicker.hidden = false;
-  applyLayer(layerSelect?.value || 'combined');
-  layerSelect?.addEventListener('change', () => applyLayer(layerSelect.value));
+  status.textContent = '点选字母，查看对应病变';
+  layerPicker.hidden = false;
+  applyLayer(layerInputs.find(input => input.checked)?.value || 'combined');
+  layerPicker.addEventListener('change', event => {
+    applyLayer(event.target.value);
+    matchTopicToFilter();
+  });
   document.addEventListener('lung-topic', event => {
-    const point = landmarks[event.detail?.id];
+    const id = event.detail?.id;
+    const point = landmarks[id];
     if (!point) return;
+    const marker = markers.find(button => button.dataset.lungMarker === id);
+    emptyNotice.hidden = true;
     if (layer !== 'combined' && layer !== point.kind) applyLayer(point.kind);
-    if (lobeSelect) lobeSelect.value = 'all';
-    reset();
+    if (lobeSelect && lobeSelect.value !== point.lobe) lobeSelect.value = 'all';
+    if (marker?.hidden) rotateTo(0, 0);
+    else {
+      cameraMove = null;
+      repaint();
+    }
   });
   start.addEventListener('click', openModel);
-  lobeSelect?.addEventListener('change', repaint);
+  lobeSelect?.addEventListener('change', () => { matchTopicToFilter(); repaint(); });
   for (const button of controls.querySelectorAll('[data-lung-turn]')) {
     button.addEventListener('click', () => {
-      if (button.dataset.lungTurn === 'reset') reset();
-      else turn(button.dataset.lungTurn === 'left' ? -step : step, 0);
+      const change = turns[button.dataset.lungTurn];
+      if (!change) return rotateTo(0, 0);
+      const tilt = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, (cameraMove?.endTilt ?? pitch) + change[1]));
+      rotateTo((cameraMove?.to ?? yaw) + change[0], tilt);
     });
   }
   canvas.style.touchAction = 'none';
   canvas.addEventListener('pointerdown', event => {
     if (!renderer || pointer || event.button !== 0) return;
+    cameraMove = null;
     pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
     canvas.setPointerCapture(event.pointerId);
   });
@@ -439,7 +504,7 @@
       case 'ArrowRight': turn(step, 0); break;
       case 'ArrowUp': turn(0, -step); break;
       case 'ArrowDown': turn(0, step); break;
-      case 'Home': reset(); break;
+      case 'Home': rotateTo(0, 0); break;
       default: return;
     }
     event.preventDefault();
