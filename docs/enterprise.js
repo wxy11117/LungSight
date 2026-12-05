@@ -58,7 +58,10 @@
 
   const viewer = document.querySelector('.product-viewer');
   setupTabs(viewer.querySelector('.viewer-tabs'), {
-    onSelect(tab) { viewer.dataset.view = tab.getAttribute('aria-controls').slice('preview-'.length); }
+    onSelect(tab) {
+      viewer.dataset.view = tab.getAttribute('aria-controls').slice('preview-'.length);
+      viewer.dispatchEvent(new Event('lungsight:previewchange'));
+    }
   });
   setupTabs(document.querySelector('.guide-tabs'));
   setupTabs(document.querySelector('.source-switch'), { media: matchMedia('(max-width: 760px)') });

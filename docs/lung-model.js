@@ -11,6 +11,11 @@
   const status = figure.querySelector('[data-lung-status]');
   const angleLabel = stage.querySelector('[data-lung-angle]');
   const emptyNotice = figure.querySelector('[data-lung-empty]');
+  const zoomTools = stage.querySelector('[data-lung-zoom-tools]');
+  const pinchTrace = stage.querySelector('[data-pinch-trace]');
+  const zoomOut = zoomTools.querySelector('[data-lung-zoom="out"]');
+  const zoomIn = zoomTools.querySelector('[data-lung-zoom="in"]');
+  const scaleLabel = zoomTools.querySelector('[data-lung-scale]');
   const picker = document.querySelector('[data-lung-picker]');
   const lobeSelect = picker?.querySelector('[data-lung-lobe]');
   const layerPicker = figure.querySelector('[data-layer-picker]');
@@ -40,7 +45,9 @@
   const turns = { left: [-step, 0], right: [step, 0], up: [0, -step], down: [0, step] };
   let yaw = 0;
   let pitch = 0;
-  let pointer = null;
+  const pointers = new Map();
+  const maximumScale = 1.8;
+  let magnification = 1;
   let renderer = null;
   let frame = 0;
   let cameraMove = null;
@@ -175,9 +182,33 @@
     return false;
   }
 
+  function projectionSpan(width, height) {
+    return magnification * framing * Math.min(width * .8, height);
+  }
+
+  function setScale(value) {
+    magnification = Math.min(maximumScale, Math.max(1, value));
+    scaleLabel.value = Math.round(magnification * 100) + '%';
+    zoomOut.disabled = magnification <= 1;
+    zoomIn.disabled = magnification >= maximumScale;
+    repaint();
+  }
+
+  function showTouchPoints(bounds) {
+    pinchTrace.hidden = pointers.size !== 2 || !renderer || !motionAllowed();
+    if (pinchTrace.hidden) return;
+    const [a, b] = pointers.values();
+    pinchTrace.style.left = a.x - bounds.left + 'px';
+    pinchTrace.style.top = a.y - bounds.top + 'px';
+    pinchTrace.style.width = distance() + 'px';
+    pinchTrace.style.transform = 'rotate(' + Math.atan2(b.y - a.y, b.x - a.x) + 'rad)';
+  }
+
   function placeMarkers() {
-    const { width, height } = stage.getBoundingClientRect();
+    const bounds = stage.getBoundingClientRect();
+    const { width, height } = bounds;
     if (!width || !height) return;
+    showTouchPoints(bounds);
     const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
     const view = cp < .18 ? (sp > 0 ? 'superior' : 'inferior') :
       cy * cp > .985 ? 'anterior' : cy * cp < -.985 ? 'posterior' :
@@ -186,7 +217,7 @@
       stage.dataset.view = view;
       angleLabel.textContent = viewNames[view];
     }
-    const span = framing * Math.min(width * 0.8, height) / (2 * radius);
+    const span = projectionSpan(width, height) / (2 * radius);
     const eyeZ = radius / 0.12;
     const eye = [-sy * cp * eyeZ, centerY + sp * eyeZ, cy * cp * eyeZ];
     const focusedLobe = renderer && layer !== 'airway' ? lobeSelect?.value : null;
@@ -224,7 +255,7 @@
       poster.alt = alt;
     }
     const title = layerInputs.find(input => input.checked).labels[0].textContent.trim();
-    canvas.setAttribute('aria-label', title + '三维模型，可用方向键旋转，Home 键回到前视');
+    canvas.setAttribute('aria-label', title + '三维模型，方向键旋转，加减键缩放，Home 键复位');
     if (picker) picker.hidden = !renderer || layer === 'airway';
     repaint();
   }
@@ -313,7 +344,7 @@
           const height = Math.max(1, Math.round(size.height * ratio));
           if (canvas.width !== width) canvas.width = width;
           if (canvas.height !== height) canvas.height = height;
-          const span = framing * Math.min(width * 0.8, height);
+          const span = projectionSpan(width, height);
           gl.viewport(0, 0, width, height);
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           gl.uniform2f(fit, span / width, span / height);
@@ -367,7 +398,9 @@
     renderer?.dispose();
     renderer = null;
     cameraMove = null;
-    pointer = null;
+    pointers.clear();
+    zoomTools.hidden = true;
+    setScale(1);
     delete stage.dataset.ready;
     stage.removeAttribute('aria-busy');
     yaw = pitch = 0;
@@ -418,7 +451,8 @@
         picker.hidden = layer === 'airway';
       }
       stage.removeAttribute('aria-busy');
-      status.textContent = '拖动或用方向键旋转';
+      zoomTools.hidden = false;
+      status.textContent = '拖动旋转，双指缩放';
       matchTopicToFilter();
       renderer.draw();
       placeMarkers();
@@ -438,6 +472,10 @@
   }
   function motionAllowed() {
     return document.documentElement.dataset.motion === 'full' && !reducedMotion.matches;
+  }
+  function returnToFront() {
+    setScale(1);
+    rotateTo(0, 0);
   }
   function rotateTo(targetYaw, targetPitch) {
     // Cross the ±180° seam by the shorter path when returning to the front.
@@ -467,7 +505,7 @@
     emptyNotice.hidden = true;
     if (layer !== 'combined' && layer !== point.kind) applyLayer(point.kind);
     if (lobeSelect && lobeSelect.value !== point.lobe) lobeSelect.value = 'all';
-    if (marker?.hidden) rotateTo(0, 0);
+    if (marker?.hidden) returnToFront();
     else {
       cameraMove = null;
       repaint();
@@ -478,33 +516,57 @@
   for (const button of controls.querySelectorAll('[data-lung-turn]')) {
     button.addEventListener('click', () => {
       const change = turns[button.dataset.lungTurn];
-      if (!change) return rotateTo(0, 0);
+      if (!change) return returnToFront();
       const tilt = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, (cameraMove?.endTilt ?? pitch) + change[1]));
       rotateTo((cameraMove?.to ?? yaw) + change[0], tilt);
     });
   }
   canvas.style.touchAction = 'none';
+  zoomOut.addEventListener('click', () => setScale(Math.round((magnification - .2) * 100) / 100));
+  zoomIn.addEventListener('click', () => setScale(Math.round((magnification + .2) * 100) / 100));
+  function distance() {
+    const [a, b] = pointers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
   canvas.addEventListener('pointerdown', event => {
-    if (!renderer || pointer || event.button !== 0) return;
+    if (!renderer || pointers.size >= 2 || event.button !== 0) return;
     cameraMove = null;
-    pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     canvas.setPointerCapture(event.pointerId);
+    if (pointers.size === 2) repaint();
   });
   canvas.addEventListener('pointermove', event => {
-    if (!pointer || pointer.id !== event.pointerId) return;
-    const sensitivity = Math.PI / Math.max(160, Math.min(canvas.clientWidth, canvas.clientHeight));
-    turn((event.clientX - pointer.x) * sensitivity, (event.clientY - pointer.y) * sensitivity);
+    const pointer = pointers.get(event.pointerId);
+    if (!pointer) return;
+    const before = pointers.size === 2 ? distance() : 0;
+    const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
     pointer.x = event.clientX;
     pointer.y = event.clientY;
+    if (pointers.size === 2) {
+      if (before > 2) setScale(magnification * distance() / before);
+      return;
+    }
+    const sensitivity = Math.PI / Math.max(160, Math.min(canvas.clientWidth, canvas.clientHeight));
+    turn(dx * sensitivity, dy * sensitivity);
   });
-  canvas.addEventListener('lostpointercapture', () => { pointer = null; });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+    canvas.addEventListener(type, event => {
+      if (pointers.delete(event.pointerId)) pinchTrace.hidden = true;
+    });
+  }
+  function clearTouches() { pointers.clear(); pinchTrace.hidden = true; }
+  window.addEventListener('blur', clearTouches);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTouches(); });
+  window.addEventListener('lungsight:motionchange', () => { if (pointers.size) repaint(); });
   canvas.addEventListener('keydown', event => {
     switch (event.key) {
       case 'ArrowLeft': turn(-step, 0); break;
       case 'ArrowRight': turn(step, 0); break;
       case 'ArrowUp': turn(0, -step); break;
       case 'ArrowDown': turn(0, step); break;
-      case 'Home': rotateTo(0, 0); break;
+      case '+': case '=': zoomIn.click(); break;
+      case '-': zoomOut.click(); break;
+      case 'Home': returnToFront(); break;
       default: return;
     }
     event.preventDefault();

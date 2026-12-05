@@ -19,6 +19,7 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
   let scanVisible = !('IntersectionObserver' in window);
   let introSeen = false;
   let heroVisible = true;
+  const viewer = shell.querySelector('.product-viewer');
 
   const fitCanvas = (canvas, context, w, h, density) => {
     canvas.width = Math.max(1, Math.round(w * density));
@@ -27,7 +28,7 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
   };
 
   const drawField = () => {
-    if (!fieldContext || !heroVisible) return;
+    if (!fieldContext || field.hidden) return;
     fieldContext.clearRect(0, 0, width, height);
     const compact = width <= 680 || !finePointer.matches;
     const columns = compact ? 42 : 90;
@@ -148,7 +149,7 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
 
   const tick = timestamp => {
     frame = 0;
-    if (!running() || (!heroVisible && !scan)) return;
+    if (!running() || ((!fieldContext || field.hidden) && !scan)) return;
     // Limit paint work and freeze the scene's clock when the tab is hidden.
     const delta = timestamp - lastFrame;
     if (delta >= 1000 / 30 - 1) {
@@ -162,7 +163,7 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
   };
 
   const resume = () => {
-    if (frame || !running() || ((!fieldContext || !heroVisible) && !scan)) return;
+    if (frame || !running() || ((!fieldContext || field.hidden) && !scan)) return;
     lastFrame = 0;
     frame = requestAnimationFrame(tick);
   };
@@ -258,12 +259,18 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
     }
   }
   const hero = shell.querySelector('.hero');
+  const syncField = () => {
+    if (!field) return;
+    field.hidden = !heroVisible || viewer?.dataset.view === 'light';
+    if (field.hidden) { finishScan(); pause(); }
+    else { drawField(); resume(); }
+  };
+  syncField();
+  viewer?.addEventListener('lungsight:previewchange', syncField);
   if (hero && field && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       heroVisible = entry.isIntersecting;
-      field.hidden = !heroVisible;
-      if (heroVisible) { drawField(); resume(); }
-      else { finishScan(); pause(); }
+      syncField();
     }, { rootMargin: '-76px 0px 0px 0px' }).observe(hero);
   }
   addEventListener('resize', resize, { passive: true });

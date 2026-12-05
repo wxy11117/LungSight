@@ -41,3 +41,7 @@ The three WebP images are anterior renders of these same models. The patient's
 anatomical right is on the viewer's left. The four interactive teaching
 landmarks were added by LungSight to illustrate example regions of involvement.
 The reference anatomy itself does not contain segmented disease.
+
+lung-light.mp4 and lung-light-poster.webp are artistic adaptations of the
+same lung, trachea and bronchus meshes. LungSight projected the surfaces at
+multiple angles and added moving light and typographic textures for the website.
