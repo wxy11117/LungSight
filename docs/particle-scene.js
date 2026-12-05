@@ -1,90 +1,20 @@
-function createParticleScene(shell, { running, reduced, finePointer }) {
-  const field = shell.querySelector('.interactive-background');
-  const fieldContext = field?.getContext('2d');
+function createParticleScene(shell, { running, reduced }) {
   const scanFrame = shell.querySelector('.scan-frame');
   const scanImage = scanFrame?.querySelector('img');
   const scanCanvas = scanFrame?.querySelector('.scan-particles');
   const scanContext = scanCanvas?.getContext('2d');
   const replay = shell.querySelector('.scan-replay');
   const scanDuration = 3000;
-  const rippleDuration = 1250;
-  const pointer = { x: 0, y: 0, active: false, strength: 0 };
-  let ripple;
-  let width = 0;
-  let height = 0;
   let frame = 0;
   let lastFrame = 0;
   let time = 0;
   let scan;
   let scanVisible = !('IntersectionObserver' in window);
   let introSeen = false;
-  let heroVisible = true;
-  const viewer = shell.querySelector('.product-viewer');
-
   const fitCanvas = (canvas, context, w, h, density) => {
     canvas.width = Math.max(1, Math.round(w * density));
     canvas.height = Math.max(1, Math.round(h * density));
     context.setTransform(density, 0, 0, density, 0, 0);
-  };
-
-  const drawField = () => {
-    if (!fieldContext || field.hidden) return;
-    fieldContext.clearRect(0, 0, width, height);
-    const compact = width <= 680 || !finePointer.matches;
-    const columns = compact ? 42 : 90;
-    const rows = compact ? 15 : 27;
-    const phase = time * .00092;
-    const scrollOffset = reduced() ? 0 : Math.min(scrollY * .11, height * .42);
-    const rippleAge = ripple ? (time - ripple.start) / rippleDuration : 0;
-    const rippleRadius = rippleAge * Math.min(660, Math.max(width, height) * .64);
-    pointer.strength += (Number(pointer.active) - pointer.strength) * .24;
-    for (let row = 0; row < rows; row++) {
-      const depth = row / (rows - 1);
-      const spread = width * (.91 + depth * .43);
-      const baseY = height * (.26 + depth * .71) - scrollOffset;
-      fieldContext.fillStyle = row % 3 === 0 ? '#759de3' : row % 3 === 1 ? '#63eddf' : '#c8f8f1';
-      for (let column = 0; column < columns; column++) {
-        const u = column / (columns - 1);
-        const x = width * .5 + (u - .5) * spread;
-        const wave = Math.sin(u * 8.7 + depth * 4.9 - phase) * .68
-          + Math.cos(u * 15.2 - depth * 6.4 + phase * .73) * .32;
-        let y = baseY + wave * height * (.12 + depth * .18);
-        let glow = 0;
-        if (pointer.strength > .01) {
-          const distance = Math.hypot(x - pointer.x, y - pointer.y);
-          const influence = Math.max(0, 1 - distance / 208) * pointer.strength;
-          y += 47 * influence * influence;
-          glow += .42 * influence;
-        }
-        if (ripple) {
-          const distance = Math.hypot(x - ripple.x, y - ripple.y);
-          const crest = Math.max(0, 1 - Math.abs(distance - rippleRadius) / 82) * (1 - rippleAge);
-          y -= 41 * crest;
-          glow += .57 * crest;
-        }
-        const edgeFade = Math.sin(Math.PI * u) ** .65;
-        const shimmer = .79 + .21 * Math.cos(column * .79 + row * 2.4 + phase * 1.55);
-        const ridge = .72 + .28 * Math.cos(row * .63 - u * 6 - phase * 1.2);
-        const brightness = (.25 + depth * .54) * (.38 + .62 * u) * edgeFade * shimmer * ridge;
-        const size = (compact ? .9 : 1.05) + depth * 1.55 + glow * 2.4;
-        fieldContext.globalAlpha = Math.min(.9, brightness + glow);
-        fieldContext.fillRect(x, y, size, size);
-      }
-    }
-    fieldContext.globalAlpha = 1;
-    if (ripple) {
-      const opacity = Math.sin(Math.PI * rippleAge) * (1 - rippleAge);
-      fieldContext.beginPath();
-      fieldContext.arc(ripple.x, ripple.y, rippleRadius, 0, Math.PI * 2);
-      fieldContext.strokeStyle = `rgba(131, 250, 234, ${opacity * .34})`;
-      fieldContext.lineWidth = 1.5;
-      fieldContext.stroke();
-      fieldContext.beginPath();
-      fieldContext.arc(ripple.x, ripple.y, rippleRadius * .82, 0, Math.PI * 2);
-      fieldContext.strokeStyle = `rgba(104, 166, 238, ${opacity * .18})`;
-      fieldContext.lineWidth = 1;
-      fieldContext.stroke();
-    }
   };
 
   const finishScan = () => {
@@ -149,21 +79,19 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
 
   const tick = timestamp => {
     frame = 0;
-    if (!running() || ((!fieldContext || field.hidden) && !scan)) return;
+    if (!running() || !scan) return;
     // Limit paint work and freeze the scene's clock when the tab is hidden.
     const delta = timestamp - lastFrame;
     if (delta >= 1000 / 30 - 1) {
       time += lastFrame ? delta : 0;
       lastFrame = timestamp;
-      if (ripple && time - ripple.start >= rippleDuration) ripple = undefined;
-      drawField();
       drawScan();
     }
     frame = requestAnimationFrame(tick);
   };
 
   const resume = () => {
-    if (frame || !running() || ((!fieldContext || field.hidden) && !scan)) return;
+    if (frame || !running() || !scan) return;
     lastFrame = 0;
     frame = requestAnimationFrame(tick);
   };
@@ -171,9 +99,6 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
   const pause = () => {
     cancelAnimationFrame(frame);
     frame = 0;
-    pointer.active = false;
-    pointer.strength = 0;
-    ripple = undefined;
   };
 
   const playScan = () => {
@@ -220,8 +145,6 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
     fitCanvas(scanCanvas, scanContext, width, height, Math.min(devicePixelRatio || 1, 1.5));
     scan = { width, height, points, start: time };
     scanFrame.classList.add('is-particle-reveal');
-    const bounds = scanFrame.getBoundingClientRect();
-    ripple = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2, start: time };
     drawScan();
     resume();
   };
@@ -230,16 +153,6 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
     if (introSeen || !scanVisible || !scanImage?.naturalWidth || !running()) return;
     introSeen = true;
     playScan();
-  };
-
-  const resize = () => {
-    finishScan();
-    width = innerWidth;
-    height = innerHeight;
-    if (!fieldContext) return;
-    const density = Math.min(devicePixelRatio || 1, width > 680 && finePointer.matches ? 1.25 : 1);
-    fitCanvas(field, fieldContext, width, height, density);
-    drawField();
   };
 
   if (scanContext && scanImage && replay) {
@@ -258,40 +171,13 @@ function createParticleScene(shell, { running, reduced, finePointer }) {
       }, { threshold: .25 }).observe(scanFrame);
     }
   }
-  const hero = shell.querySelector('.hero');
-  const syncField = () => {
-    if (!field) return;
-    field.hidden = !heroVisible || viewer?.dataset.view === 'light';
-    if (field.hidden) { finishScan(); pause(); }
-    else { drawField(); resume(); }
-  };
-  syncField();
-  viewer?.addEventListener('lungsight:previewchange', syncField);
-  if (hero && field && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      heroVisible = entry.isIntersecting;
-      syncField();
-    }, { rootMargin: '-76px 0px 0px 0px' }).observe(hero);
-  }
-  addEventListener('resize', resize, { passive: true });
-  shell.addEventListener('pointermove', event => {
-    if (!heroVisible || !running() || !finePointer.matches || event.pointerType === 'touch') return;
-    pointer.x = event.clientX;
-    pointer.y = event.clientY;
-    pointer.active = true;
-  }, { passive: true });
-  shell.addEventListener('pointerleave', () => { pointer.active = false; });
-  shell.addEventListener('pointercancel', () => { pointer.active = false; });
-  shell.addEventListener('pointerdown', event => {
-    if (!heroVisible || !running() || !finePointer.matches || event.pointerType === 'touch') return;
-    ripple = { x: event.clientX, y: event.clientY, start: time };
-  }, { passive: true });
+  addEventListener('resize', finishScan, { passive: true });
 
   return {
     refresh() {
       pause();
       if (reduced()) introSeen = true;
-      resize();
+      finishScan();
       maybePlayIntro();
       resume();
     },

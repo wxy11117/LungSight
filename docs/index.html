@@ -566,7 +566,13 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
 <link rel="stylesheet" href="./workflow-experience.css?v=2">
 <link rel="stylesheet" href="./graph-experience.css?v=1">
 <link rel="stylesheet" href="./product-experience.css?v=2">
-<link rel="stylesheet" href="./light-motion.css?v=2"><link rel="preload" as="image" href="./public/anatomy/lung-light-poster.webp" fetchpriority="high"></head><body><main class="site-shell"><canvas class="interactive-background" aria-hidden="true"></canvas><div class="page-progress" style="width:0%" aria-hidden="true"></div><div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div><div class="grid-field" aria-hidden="true"></div><nav class="nav-wrap" aria-label="主导航">
+<link rel="stylesheet" href="./light-motion.css?v=3"></head><body><main class="site-shell">
+<div class="page-backdrop" data-renderer="still" aria-hidden="true">
+  <div class="digital-still"></div>
+  <canvas class="digital-field"></canvas>
+  <div class="digital-reflection"></div>
+</div>
+<div class="page-progress" style="width:0%" aria-hidden="true"></div><nav class="nav-wrap" aria-label="主导航">
   <div class="masthead-inner">
     <a class="brand" href="#top" aria-label="LungSight 首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-word">LungSight</span><b>肺影智析</b></a>
     <div class="nav-links"><a href="#top">产品概览</a>
@@ -593,14 +599,6 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
   </div>
 </nav>
 <section class="hero" id="top">
-  <div class="hero-backdrop" data-renderer="poster" aria-hidden="true">
-    <div class="hero-light-spill"></div>
-    <div class="lung-light-art">
-      <img src="./public/anatomy/lung-light-poster.webp" width="840" height="490" fetchpriority="high" alt="">
-      <video muted playsinline loop preload="none" disablepictureinpicture data-src="./public/anatomy/lung-light.mp4"></video>
-      <canvas data-light-field data-src="./public/anatomy/lung-light-poses.webp"></canvas>
-    </div>
-  </div>
   <div class="hero-copy">
     <div class="eyebrow"><i aria-hidden="true"></i>医学影像研究工作台 <a href="#latest-release" aria-label="查看 Beta 3 版本更新">Beta 3</a></div>
     <h1>肺部 CT 分析<br/><span>与影像复核</span></h1>
@@ -615,16 +613,15 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
     <div class="scan-card product-viewer" data-view="light">
       <div class="viewer-head">
         <div class="viewer-tabs" role="tablist" aria-label="产品预览视图" hidden>
-          <button type="button" role="tab" id="tab-preview-light" aria-controls="preview-light" aria-selected="true" tabindex="0">肺部光影</button>
+          <button type="button" role="tab" id="tab-preview-light" aria-controls="preview-light" aria-selected="true" tabindex="0">数字光影</button>
           <button type="button" role="tab" id="tab-preview-ct" aria-controls="preview-ct" aria-selected="false" tabindex="-1">CT 示例</button>
           <button type="button" role="tab" id="tab-preview-workbench" aria-controls="preview-workbench" aria-selected="false" tabindex="-1">软件界面</button>
         </div>
         <noscript><a href="#demo">CT 示例</a> · <a href="./public/release/beta3-workbench.jpg">软件界面</a></noscript>
-        <button class="light-playback" type="button" hidden aria-label="暂停肺部光影" title="暂停肺部光影"></button>
         <div class="scan-tools"><span>AXIAL · LUNG</span><button class="scan-replay" type="button" aria-label="重播影像动效" title="重播影像动效" hidden>↻</button></div>
       </div>
       <div id="preview-light" role="tabpanel" tabindex="0" aria-labelledby="tab-preview-light">
-        <div class="preview-foot light-caption"><div><strong>肺叶与支气管</strong><a href="./public/anatomy/ATTRIBUTION.txt" class="light-credit">HuBMAP 人体参考图谱</a></div><a href="#lung-explorer">进入解剖图谱 ↗</a></div>
+        <button class="light-playback" type="button" hidden>暂停背景光影</button>
       </div>
       <div id="preview-ct" role="tabpanel" tabindex="0" aria-labelledby="tab-preview-ct" hidden>
         <div class="scan-frame"><img src="./public/ct-hero.png" alt="匿名肺部 CT 示例影像" loading="lazy"/><canvas class="scan-particles" aria-hidden="true"></canvas><div class="scan-line"></div><div class="corner corner-tl"></div><div class="corner corner-tr"></div><div class="corner corner-bl"></div><div class="corner corner-br"></div></div>
@@ -825,10 +822,10 @@ h1 span { color:transparent; background:linear-gradient(105deg,#fff 10%,#8df3e9 
   <p class="release-service-note">可在设置页接入 DeepSeek、ChatGPT 或 Kimi（需自行配置服务商 API Key）。CT 像素保留本地；云端问答仅接收结构化上下文与检索摘录。</p>
   <div class="release-document-links"><a href="https://github.com/wxy11117/LungSight/releases/tag/v0.1.0-beta.3">查看更新说明 ↗</a><a href="https://github.com/wxy11117/LungSight/blob/main/documentation/COMPETITION_DEMO_GUIDE.md">演示与使用步骤 ↗</a><a href="https://github.com/wxy11117/LungSight/blob/main/documentation/MODEL_CARD_RESEARCH_2026-09-03.md">模型适用范围 ↗</a></div>
 </div>
-<div class="app-release-gateway reveal is-visible" id="app-download"><div class="app-release-brand"><span class="brand-mark" role="img" aria-label="QIONS MED 医学智能品牌标识"></span><div><small>DESKTOP APPLICATION</small><h3>LungSight 桌面端</h3><p>新版影像工作台 · 后台任务恢复 · 三种外观与草稿保护</p></div></div><div class="release-progress" aria-label="应用发布状态"><span class="done"><i>✓</i><b>网页原型</b><small>已完成</small></span><em>→</em><span class="done"><i>✓</i><b>模型服务</b><small>已集成</small></span><em>→</em><span class="done"><i>✓</i><b>工程流程验收</b><small>已通过</small></span><em>→</em><span class="active"><i>4</i><b>安装包发布</b><small>公共测试</small></span></div><div class="release-action release-action-ready"><span><i></i> RELEASE STATUS</span><strong>公共测试版</strong><a class="download-button" href="https://github.com/wxy11117/LungSight/releases/download/v0.1.0-beta.3/LungSight-Setup-0.1.0-beta.3-win-x64.exe" rel="noreferrer" aria-label="下载 LungSight 0.1.0 beta 3 Windows 64位安装包"><i>⇩</i><span>下载 Windows 安装包</span></a><small>v0.1.0-beta.3 · Windows 10/11 x64 · 约 668 MB<br/><a href="https://github.com/wxy11117/LungSight/releases/download/v0.1.0-beta.3/SHA256SUMS.txt" rel="noreferrer">下载 SHA256 校验文件 ↗</a></small></div></div><div class="responsibility-sources reveal is-visible"><span>设计参考</span><a href="https://www.who.int/publications/i/item/9789240029200" target="_blank" rel="noreferrer">WHO《人工智能促进健康的伦理与治理》↗</a><a href="https://xzfg.moj.gov.cn/mobile/law/detail?LawID=1739" target="_blank" rel="noreferrer">《医疗器械监督管理条例》↗</a><p>以上信息用于说明设计原则，不构成法律或合规意见；实际应用应根据部署地区、预期用途和最新规则进行专业评估。</p></div></section><footer class="creator-footer" id="creator"><div class="creator-footer-main"><div class="creator-brand"><span class="creator-caption"><i></i> CREATOR BRAND</span><div class="creator-lockup"><span class="brand-mark" aria-hidden="true"></span><div><b>QIONS MED</b><span>Medical Intelligence</span></div></div><p>以探索驱动技术创新，为 LungSight 肺影智析提供产品设计与软件创作支持。</p></div><nav class="footer-links" aria-label="页脚快速链接"><span>快速链接</span><a href="#technology">核心技术 <i>↗</i></a><a href="#workflow">工作流程 <i>↗</i></a><a href="#tech-graph">技术生态 <i>↗</i></a><a href="#responsibility">责任边界 <i>↗</i></a></nav><div class="creator-contact"><span>联系创作者</span><a href="https://wpa.qq.com/msgrd?v=3&amp;uin=2934935729&amp;site=qq&amp;menu=yes" target="_blank" rel="noreferrer"><i>QQ</i><b>2934935729</b><em>↗</em></a><a href="mailto:2934935729@qq.com"><i>@</i><b>2934935729@qq.com</b><em>↗</em></a><small>欢迎就项目合作、产品体验与技术交流取得联系</small></div></div><div class="footer-bottom"><div class="footer-brand"><span class="brand-mark" role="img" aria-label="QIONS MED 医学智能品牌标识"></span><div><b>LungSight 肺影智析</b><small>AI-ASSISTED LUNG CT ANALYSIS</small></div></div><p>以算法为起点，让优质影像分析能力更可及。</p><div><span>科研原型 · 非医疗器械</span><span>© 2026 QIONS · LungSight Team</span></div></div></footer></main><script src="./particle-scene.js?v=20261205"></script><script src="./motion.js?v=20261202"></script><script src="./client.js?v=20261119"></script><script src="./enterprise.js?v=3"></script>
+<div class="app-release-gateway reveal is-visible" id="app-download"><div class="app-release-brand"><span class="brand-mark" role="img" aria-label="QIONS MED 医学智能品牌标识"></span><div><small>DESKTOP APPLICATION</small><h3>LungSight 桌面端</h3><p>新版影像工作台 · 后台任务恢复 · 三种外观与草稿保护</p></div></div><div class="release-progress" aria-label="应用发布状态"><span class="done"><i>✓</i><b>网页原型</b><small>已完成</small></span><em>→</em><span class="done"><i>✓</i><b>模型服务</b><small>已集成</small></span><em>→</em><span class="done"><i>✓</i><b>工程流程验收</b><small>已通过</small></span><em>→</em><span class="active"><i>4</i><b>安装包发布</b><small>公共测试</small></span></div><div class="release-action release-action-ready"><span><i></i> RELEASE STATUS</span><strong>公共测试版</strong><a class="download-button" href="https://github.com/wxy11117/LungSight/releases/download/v0.1.0-beta.3/LungSight-Setup-0.1.0-beta.3-win-x64.exe" rel="noreferrer" aria-label="下载 LungSight 0.1.0 beta 3 Windows 64位安装包"><i>⇩</i><span>下载 Windows 安装包</span></a><small>v0.1.0-beta.3 · Windows 10/11 x64 · 约 668 MB<br/><a href="https://github.com/wxy11117/LungSight/releases/download/v0.1.0-beta.3/SHA256SUMS.txt" rel="noreferrer">下载 SHA256 校验文件 ↗</a></small></div></div><div class="responsibility-sources reveal is-visible"><span>设计参考</span><a href="https://www.who.int/publications/i/item/9789240029200" target="_blank" rel="noreferrer">WHO《人工智能促进健康的伦理与治理》↗</a><a href="https://xzfg.moj.gov.cn/mobile/law/detail?LawID=1739" target="_blank" rel="noreferrer">《医疗器械监督管理条例》↗</a><p>以上信息用于说明设计原则，不构成法律或合规意见；实际应用应根据部署地区、预期用途和最新规则进行专业评估。</p></div></section><footer class="creator-footer" id="creator"><div class="creator-footer-main"><div class="creator-brand"><span class="creator-caption"><i></i> CREATOR BRAND</span><div class="creator-lockup"><span class="brand-mark" aria-hidden="true"></span><div><b>QIONS MED</b><span>Medical Intelligence</span></div></div><p>以探索驱动技术创新，为 LungSight 肺影智析提供产品设计与软件创作支持。</p></div><nav class="footer-links" aria-label="页脚快速链接"><span>快速链接</span><a href="#technology">核心技术 <i>↗</i></a><a href="#workflow">工作流程 <i>↗</i></a><a href="#tech-graph">技术生态 <i>↗</i></a><a href="#responsibility">责任边界 <i>↗</i></a></nav><div class="creator-contact"><span>联系创作者</span><a href="https://wpa.qq.com/msgrd?v=3&amp;uin=2934935729&amp;site=qq&amp;menu=yes" target="_blank" rel="noreferrer"><i>QQ</i><b>2934935729</b><em>↗</em></a><a href="mailto:2934935729@qq.com"><i>@</i><b>2934935729@qq.com</b><em>↗</em></a><small>欢迎就项目合作、产品体验与技术交流取得联系</small></div></div><div class="footer-bottom"><div class="footer-brand"><span class="brand-mark" role="img" aria-label="QIONS MED 医学智能品牌标识"></span><div><b>LungSight 肺影智析</b><small>AI-ASSISTED LUNG CT ANALYSIS</small></div></div><p>以算法为起点，让优质影像分析能力更可及。</p><div><span>科研原型 · 非医疗器械</span><span>© 2026 QIONS · LungSight Team</span></div></div></footer></main><script src="./particle-scene.js?v=20261206"></script><script src="./motion.js?v=20261202"></script><script src="./client.js?v=20261119"></script><script src="./enterprise.js?v=3"></script>
 <script src="./graph-experience.js?v=1"></script>
 <script src="./product-experience.js?v=1"></script>
-<script src="./hero-light-field.js?v=1"></script>
-<script src="./light-motion.js?v=2"></script>
+<script src="./digital-background.js?v=1"></script>
+<script src="./light-motion.js?v=3"></script>
 <script src="./lung-model.js?v=4"></script>
 <script src="./pathology.js?v=2"></script></body></html>
