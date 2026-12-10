@@ -46,7 +46,7 @@ const workflowSteps = [
   { key: 'import', number: '01', title: '数据批量导入', english: 'Batch Data Intake', icon: '⇩', description: '支持常见图片与基础单帧 CT DICOM 导入，建立本地后台任务。DICOM 像素隐私仍须人工复核。', metrics: [['批量', '按导入限制处理'], ['6', '支持文件格式'], ['LOCAL', '本地处理模式']] },
   { key: 'audit', number: '02', title: '数据库自动检测', english: 'Automated Data Audit', icon: '⌁', description: '自动检查文件完整性、重复影像、尺寸异常和跨数据集泄漏，先保证数据可信。', metrics: [['SHA-256', '文件完整性'], ['pHash', '近重复检测'], ['AUTO', '异常清单生成']] },
   { key: 'compare', number: '03', title: '生成对比分析', english: 'Comparative Analysis', icon: '≋', description: '将当前影像结果与同批次样本、历史记录和类别分布进行结构化对比。', metrics: [['4 类', '概率同步对比'], ['趋势', '历史变化追踪'], ['REPORT', '结构化报告']] },
-  { key: 'models', number: '04', title: '五折一致性检查', english: 'Multi-model Cross-check', icon: '⌘', description: '当前版本汇总五折 ResNet18 的概率与投票一致性；其他模型仅为后续研究路线。图中数值为架构示意。', metrics: [['5-fold', '折间一致性'], ['3 路', '候选模型待接入'], ['FLAG', '分歧自动标记']] },
+  { key: 'models', number: '04', title: '五折一致性检查', english: 'Multi-model Cross-check', icon: '⌘', description: '汇总五个 ResNet18 的输出，显示四类概率与折间投票。DINOv2 和 BiomedCLIP 是候选研究模型，拟用于辅助分析决策。图中数值为流程示意。', metrics: [['5-fold', '折间一致性'], ['2 个', '候选研究模型'], ['FLAG', '分歧自动标记']] },
   { key: 'evidence', number: '05', title: '给出判别依据', english: 'Evidence-backed Result', icon: '◎', description: '同时展示分类概率、折间一致性、数据质量和关键影像区域，避免只给黑盒结论。', metrics: [['概率', '四分类置信度'], ['5/5', '折间判断一致'], ['QC', '影像质量状态']] },
   { key: 'guidance', number: '06', title: '诊疗路径参考', english: 'Clinical Pathway Reference', icon: '＋', description: '依据模型结果生成医生复核清单与指南参考入口，最终诊疗决策始终由专业医师完成。', metrics: [['CHECKLIST', '医生复核清单'], ['GUIDELINE', '指南信息入口'], ['HUMAN', '医师最终决策']] },
 ] as const;
@@ -92,11 +92,11 @@ const techNodes = [
   { key: 'sybil', label: 'Sybil', category: 'paper', categoryLabel: '论文研究', x: 49, y: 10, status: 'JCO · 2023', metric: '1 年 AUC 0.92 / 0.86 / 0.94', detail: '仅使用一次 LDCT，在 NLST、MGH 与 CGMH 三个独立测试集验证未来肺癌风险；论文同时强调仍需进一步临床研究。', source: 'https://ascopubs.org/doi/10.1200/JCO.22.01345' },
   { key: 'medsam', label: 'MedSAM', category: 'paper', categoryLabel: '论文研究', x: 69, y: 18, status: 'Nature Communications · 2024', metric: '157 万+ 图像-掩膜对', detail: '覆盖 10 种医学影像模态和 30 余种癌症的提示式分割基础模型，可作为未来病灶勾画模块的研究参照。', source: 'https://www.nature.com/articles/s41467-024-44824-z' },
   { key: 'maira', label: 'MAIRA-2', category: 'paper', categoryLabel: '医学 Agent 研究', x: 86, y: 31, status: 'Microsoft Research · 2024', metric: '定位式放射报告', detail: '面向胸部 X 光的多模态研究模型，将影像发现与空间定位关联；此处仅借鉴“证据落点 + 报告草拟”范式。', source: 'https://www.microsoft.com/en-us/research/project/project-maira/' },
-  { key: 'resnet', label: 'ResNet18 × 5', category: 'model', categoryLabel: '主分类模型', role: 'primary', x: 36, y: 42, status: '研究预览', metric: 'Accuracy 84.98% · Macro-F1 84.93%', detail: '当前软件采用 research-fivefold-20260902-165455 研究版权重，基于 546 张目录弱标签二维图片训练。内部折外指标仅描述弱标签一致程度，尚未完成患者级与外部临床验证。' },
+  { key: 'resnet', label: 'ResNet18 × 5', category: 'model', categoryLabel: '主分类模型', role: 'primary', x: 36, y: 42, status: '研究预览', metric: '参赛方案准确率 90.66% · 宏平均 F1 90.98%', detail: '参赛方案对 557 张建模图像做了分组五折评估。桌面端 Beta 3 使用在 546 张目录弱标签图像上重新训练的权重（research-fivefold-20260902-165455），其单独验证结果见发布版模型卡。' },
   { key: 'dinov2', label: 'DINOv2', category: 'model', categoryLabel: '候选研究模型', role: 'auxiliary', x: 28, y: 55, status: '未集成', metric: '候选模型 · 特征对照', detail: '作为不同视觉表征的候选研究路线保留，当前 Windows 安装包未集成此模型，也不提供其在线辅助判别结果。' },
   { key: 'biomedclip', label: 'BiomedCLIP', category: 'model', categoryLabel: '候选研究模型', role: 'auxiliary', x: 35, y: 69, status: '未集成', metric: '医学图文预训练表征', detail: '作为医学图文表征的候选研究路线保留，当前 Windows 安装包未集成此模型，也不提供其交叉核验结果。' },
   { key: 'qc-agent', label: '影像质控 Agent', category: 'agent', categoryLabel: '专病 Agent', x: 84, y: 55, status: '产品架构', metric: '格式 · 重复 · 质量', detail: '在推理前检查格式、匿名化状态、重复样本与影像质量，异常任务不会直接进入分类结论。' },
-  { key: 'review-agent', label: '分类复核 Agent', category: 'agent', categoryLabel: '专病 Agent', x: 76, y: 73, status: '产品架构', metric: '多模型一致性', detail: '汇总五折模型和候选模型的概率分布，定位分歧样本，并把不确定性显式交给医生。' },
+  { key: 'review-agent', label: '分类复核 Agent', category: 'agent', categoryLabel: '专病 Agent', x: 76, y: 73, status: '产品架构', metric: '多模型一致性', detail: '对照五个 ResNet18 的类别概率与投票，标记分歧样本供人工复核。候选模型的辅助分析列入后续研究。' },
   { key: 'evidence-agent', label: '循证检索 Agent', category: 'agent', categoryLabel: '专病 Agent', x: 89, y: 84, status: '产品架构', metric: '论文 · 指南 · 版本', detail: '按问题检索论文与指南来源，返回可核验的出处和适用范围，不把语言模型回答当作医学事实。' },
   { key: 'pathchat', label: 'PathChat 范式', category: 'paper', categoryLabel: '医学 Agent 研究', x: 61, y: 88, status: 'Nature · 2024', metric: '病理视觉语言协同', detail: 'PathChat 展示了病理图像与语言交互的研究范式；本项目将其作为未来病理协同思路，而非直接集成或临床背书。', source: 'https://www.nature.com/articles/s41586-024-07618-3' },
   { key: 'doctor', label: '医生最终决策', category: 'governance', categoryLabel: '临床治理', x: 49, y: 96, status: '安全边界', metric: 'Human in the loop', detail: 'Agent 只负责整理、检索、提示与草拟；诊断、分期和个体化治疗方案必须由具备资质的临床团队作出。' },
@@ -315,19 +315,19 @@ export default function Home() {
           <div className="eyebrow"><i /> 肺部 CT 四分类智能辅助分析系统</div>
           <h1>让每一张肺部 CT<br /><span>更早被看见</span></h1>
           <p className="hero-lead">
-            面向肺部 CT 四分类研究与影像复核的软件原型。用本地五折模型整理影像结果，
-            连接影像查看、人工记录、循证问答与报告导出。
+            在本机查看肺部 CT 和四类概率。
+            用桌面端 AI 问答追问复核重点、核查文献出处，可将选定的回答和人工意见纳入研究报告。
           </p>
           <div className="hero-actions">
             <a className="primary-button" href="#demo">查看分析演示 <span>→</span></a>
             <a className="text-button" href="#technology">了解模型能力 <span>↓</span></a>
           </div>
           <div className="metric-strip">
-            <div><strong>84.98%</strong><span>内部弱标签 OOF 一致率</span></div>
+            <div><strong>90.66%</strong><span>参赛方案 · 五折折外准确率</span></div>
             <div><strong>5-fold</strong><span>稳健概率集成</span></div>
             <div><strong>LOCAL</strong><span>影像在本机处理</span></div>
           </div>
-          <p className="metric-note">内部指标不代表临床准确率；患者级独立性与外部泛化尚未验证。</p>
+          <p className="metric-note"><a href="#competition-validation">参赛方案验证范围</a> · 557 张建模图像的内部评估。患者级独立性与外部多中心表现仍待验证。</p>
         </div>
 
         <div className="hero-visual" aria-label="肺部 CT 智能分析示意">
@@ -422,7 +422,7 @@ export default function Home() {
           ].map((item, index) => <div className="pipeline-step" key={item[1]}><span>{item[0]}</span><i className={index === 3 ? 'active' : ''} /><h3>{item[1]}</h3><code>{item[2]}</code><p>{item[3]}</p></div>)}
         </div>
         <div className="advantage-bento">
-          <article className="bento-card bento-main reveal"><span className="mini-label">INTERNAL RESEARCH VALIDATION</span><div className="big-number">84.98<small>%</small></div><h3>内部研究验证</h3><p>当前研究版权重基于 546 张目录弱标签二维图片训练，内部 OOF accuracy 84.98%、macro-F1 84.93%。这些数字不代表临床准确率。</p><div className="fold-chart" aria-label="五个模型共同参与概率集成">{[1,2,3,4,5].map((v)=><div key={v}><i style={{height:"24%"}}/><span>F{v}</span></div>)}</div></article>
+          <article id="competition-validation" className="bento-card bento-main reveal"><span className="mini-label">COMPETITION EVALUATION</span><div className="big-number">90.66<small>%</small></div><h3>参赛方案五折折外准确率</h3><p>《智肺守正 项目应用方案》第 5–6 页记录了 557 张建模图像的分组五折评估。合并折外预测后，宏平均 F1 为 90.98%。</p><p><a href="https://github.com/wxy11117/LungSight/blob/main/documentation/MODEL_CARD_RESEARCH_2026-09-03.md">查看 Beta 3 发布模型的单独评估 ↗</a></p><div className="fold-chart" aria-label="五个模型共同参与概率集成">{[1,2,3,4,5].map((v)=><div key={v}><i style={{height:"24%"}}/><span>F{v}</span></div>)}</div></article>
           <article className="bento-card reveal"><span className="mini-label">PRIVACY FIRST</span><div className="bento-symbol">◉</div><h3>全程离线推理</h3><p>模型权重随软件本地部署，不依赖联网下载，降低医学影像外传风险。</p><span className="status-pill"><i /> LOCAL READY</span></article>
           <article className="bento-card reveal"><span className="mini-label">FOUR-CLASS</span><div className="class-wheel"><span>腺</span><span>大</span><span>正</span><span>鳞</span></div><h3>四类同步判断</h3><p>一次推理输出四类概率，既给出结论，也保留不确定性供医生复核。</p></article>
         </div>
@@ -670,7 +670,7 @@ export default function Home() {
     <article><span>03 / EXPERIENCE</span><h4>交互反馈更明确</h4><p>亮色、夜间与护眼外观，清晰的模型状态，以及标记、复核和设置的草稿保护。</p></article>
   </div>
   <figure className="release-screenshot"><a href="/release/beta3-workbench.jpg" target="_blank" rel="noreferrer" aria-label="查看 beta.3 工作台原始截图"><img src="/release/beta3-workbench.jpg" alt="LungSight beta.3 夜间影像工作台，展示本地模型状态、任务队列、影像查看与四分类研究排序" loading="lazy" width="2526" height="1319" /></a><figcaption>软件实际界面 · 公开示例与测试记录 · 图中数值为研究排序，不构成诊断。</figcaption></figure>
-  <p className="release-service-note">可在设置页接入 DeepSeek、ChatGPT 或 Kimi（需自行配置服务商 API Key）。CT 像素保留本地；云端问答仅接收结构化上下文与检索摘录。</p>
+  <p className="release-service-note">桌面端 AI 问答可解释“这张切片应复核什么？”，回答附可核查的来源，也可选入研究报告。可在设置页配置 DeepSeek、ChatGPT 或 Kimi 的 API Key。云端问答接收提问、结构化上下文与检索摘录，CT 像素留在本机。</p>
   <div className="release-document-links"><a href="https://github.com/wxy11117/LungSight/releases/tag/v0.1.0-beta.3">查看更新说明 ↗</a><a href="https://github.com/wxy11117/LungSight/blob/main/documentation/COMPETITION_DEMO_GUIDE.md">演示与使用步骤 ↗</a><a href="https://github.com/wxy11117/LungSight/blob/main/documentation/MODEL_CARD_RESEARCH_2026-09-03.md">模型适用范围 ↗</a></div>
 </div>
 <div className="app-release-gateway reveal" id="app-download">
