@@ -1,6 +1,6 @@
 # LungSight 肺影智析
 
-[在线展示](https://wxy11117.github.io/LungSight/) · [下载 Windows 公共测试版](https://github.com/wxy11117/LungSight/releases/tag/v0.1.0-beta.3)
+[在线展示](https://wxy11117.github.io/LungSight/) · [下载 Windows 公共测试版](https://github.com/wxy11117/LungSight/releases/tag/v0.1.0-beta.3) · [软件著作权登记](#软件著作权登记)
 
 LungSight 是面向肺部 CT 四分类研究的本地智能辅助分析原型，包含影像任务、五折模型推理、质控提示、医生复核、循证医学问答和结构化报告工作流。当前版本仅供科研、教学与产品验证，不是医疗器械，不能替代医生诊断、病理检查或治疗决策。
 
@@ -13,6 +13,14 @@ LungSight 是面向肺部 CT 四分类研究的本地智能辅助分析原型，
 ![beta.3 影像工作台（公开示例）](docs/public/release/beta3-workbench.jpg)
 
 官网用于展示与下载；真实模型分析在本地桌面端执行。
+
+## 软件著作权登记
+
+| 软件名称 | 登记版本 | 登记号 |
+| --- | --- | --- |
+| LungSight肺部CT四分类智能辅助分析系统 | `V0.1.0-beta.1` | **`2026SR1389183`** |
+
+本软件的著作权归登记证书所载的著作权人所有。第三方组件和资源遵循各自的许可条款。
 
 ## 启动
 
